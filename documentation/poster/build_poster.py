@@ -30,7 +30,7 @@ APP = ROOT / "nahalwatch-app"
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE / "assets"
 OUT = HERE / "NahalWatch_poster.pptx"
-TODAY = date(2026, 11, 20)  # poster snapshot date; matches the app's "age" calculations
+TODAY = date(2026, 11, 28)  # poster snapshot date; matches the app's "age" calculations
 
 # ── Palette (app tokens + Braude navy from the template band) ────────────────
 NAVY = RGBColor(0x2B, 0x27, 0x65)
@@ -116,16 +116,27 @@ def backtest(samples: list[dict]):
     return pairs, hits
 
 
+def red_caught(pairs):
+    """(measured-red samples, of which the model also said red)."""
+    red = [(m, p) for m, p in pairs if m > 400]
+    return len(red), sum(1 for _, p in red if p > 400)
+
+
 HERMON = next(s for s in stations if s["id"] == "s734")
 hermon_pairs, hermon_hits = backtest(json.loads((series_dir / "s734.json").read_text(encoding="utf-8")))
 hermon_acc = pct(hermon_hits, len(hermon_pairs))
 
-tot_pairs = tot_hits = 0
+tot_pairs = tot_hits = tot_red = tot_red_hit = 0
 for s in stations:
     pr, h = backtest(json.loads((series_dir / f"{s['id']}.json").read_text(encoding="utf-8")))
     tot_pairs += len(pr)
     tot_hits += h
+    r_n, r_h = red_caught(pr)
+    tot_red += r_n
+    tot_red_hit += r_h
 overall_acc = pct(tot_hits, tot_pairs)
+
+papers = json.loads((APP / "public/data/papers.json").read_text(encoding="utf-8"))
 
 monthly = HERMON["fcoliMonthly"]
 known = [(i, x) for i, x in enumerate(monthly) if x is not None]
@@ -142,6 +153,9 @@ STATS = {
     "north_n": north_measured, "share_over_400": share_over_400, "fcoli_n": len(all_f),
     "hermon_acc": hermon_acc, "hermon_n": len(hermon_pairs), "overall_acc": overall_acc, "overall_n": tot_pairs,
     "official_coords": sum(1 for s in stations if not s["approxLocation"]),
+    "red_n": tot_red, "red_caught": pct(tot_red_hit, tot_red),
+    "papers": len(papers["papers"]), "passages": len(papers["chunks"]),
+    "last_sample": date.fromisoformat(meta["lastSample"]).strftime("%B %Y"),
     "peak_month": MONTHS[peak_i], "peak": peak, "low_month": MONTHS[low_i], "low": low,
 }
 print(json.dumps(STATS, indent=2, ensure_ascii=False))
@@ -252,12 +266,12 @@ def picture(path, x, y, w=None, h=None, name=None, border=True):
 logo.left, logo.top = Cm(1.2), Cm(2.2)
 logo.width, logo.height = Cm(13.0), int(Cm(13.0) * 237 / 1004)
 icon = picture(APP / "public/icons/icon-512.png", SW - Cm(1.2) - Cm(5.6), Cm(1.4), Cm(5.6), Cm(5.6), name="App icon", border=False)
-text(Cm(15.2), Cm(0.9), Cm(36.0), Cm(2.6), [[("NahalWatch", {"size": 84, "bold": True, "font": HEAD_FONT})]],
+text(Cm(15.2), Cm(0.6), Cm(36.0), Cm(2.6), [[("NahalWatch", {"size": 84, "bold": True, "font": HEAD_FONT})]],
      color=WHITE, align=PP_ALIGN.CENTER, name="Title")
-text(Cm(15.2), Cm(3.75), Cm(36.0), Cm(1.4),
+text(Cm(15.2), Cm(4.1), Cm(36.0), Cm(1.4),
      "Is the stream safe to swim in today? 30 years of Israeli monitoring data on one traffic-light map",
      size=26, color=RGBColor(0xDD, 0xE6, 0xF5), align=PP_ALIGN.CENTER, name="Subtitle")
-text(Cm(15.2), Cm(5.6), Cm(36.0), Cm(1.2), [[("Shaked Malul  ·  Adi Peled  ·  Or Orbach", {"bold": True}),
+text(Cm(15.2), Cm(5.9), Cm(36.0), Cm(1.2), [[("Adi Peled  ·  Shaked Malul  ·  Or Orbach", {"bold": True}),
      ("     |     Advisor: Dr. Naomi Unkelos-Shpigel", {})]],
      size=26, color=WHITE, align=PP_ALIGN.CENTER, name="Authors")
 
@@ -270,34 +284,21 @@ TOP = BAND_H + Cm(1.0)
 FOOT_Y = SH - Cm(4.6)
 
 # ── Column 1 ─────────────────────────────────────────────────────────────────
-# 1. Motivation & personas
-y = TOP; h = Cm(16.4)
-cx, cy, cw = section(X1, y, COL, h, 1, "Motivation")
-text(cx, cy, cw, Cm(3.0), "Hikers check stream safety on outdated, hard-to-read government tables or Facebook groups, "
-     "and sometimes find a polluted pool only after the hike.", size=21, color=MUTED)
-pcard_y = cy + Cm(3.1)
-for i, (name, who, quote, need) in enumerate([
-    ("Eitan, 22", "Haifa · hiker",
-     "“If there is even a small doubt about the water — I don't go in.”", "Reliable, up-to-date data + forecast"),
-    ("Michal, 38", "Kiryat Tiv'on · mother of 3",
-     "“I just want to know: can I go in with the kids or not?”", "One clear yes / no answer"),
-]):
-    py = pcard_y + i * Cm(5.0)
-    box(cx, py, cw, Cm(4.7), fill=WATER_SOFT if i == 0 else GREEN_SOFT, line=None, radius=0.08)
-    av = slide.shapes.add_shape(MSO_SHAPE.OVAL, cx + Cm(0.5), py + Cm(0.6), Cm(2.0), Cm(2.0))
-    av.fill.solid(); av.fill.fore_color.rgb = WATER if i == 0 else GREEN; av.line.fill.background(); av.shadow.inherit = False
-    av.text_frame.margin_left = av.text_frame.margin_right = 0
-    av.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
-    ap = av.text_frame.paragraphs[0]; ap.alignment = PP_ALIGN.CENTER
-    ar = ap.add_run(); ar.text = name[0]; ar.font.size = Pt(32); ar.font.bold = True; ar.font.color.rgb = WHITE; ar.font.name = BODY_FONT
-    text(cx + Cm(3.0), py + Cm(0.45), cw - Cm(3.5), Cm(4.4), [
-        [(name, {"bold": True, "size": 24}), (f"  ·  {who}", {"size": 18, "color": MUTED})],
-        [(quote, {"italic": True, "size": 21})],
-        [("Needs: ", {"bold": True, "size": 18, "color": MUTED}), (need, {"size": 18, "color": MUTED})],
-    ], after=4)
+# 1. Project description
+y = TOP; h = Cm(12.8)
+cx, cy, cw = section(X1, y, COL, h, 1, "Project Description")
+text(cx, cy, cw, h - Cm(3.4), [
+    [("NahalWatch", {"bold": True}),
+     (" is a public, no-login web app (PWA) that answers one question for hikers and families: "
+      "can I go into the water at this stream today?", {})],
+    [("Israel's monitoring data is published as raw spreadsheets that are hard to read. NahalWatch turns them into a "
+      "green / amber / red map, where every color follows an official limit and every warning explains itself.", {})],
+    [("Why it matters: in summer 2018 a leptospirosis outbreak in northern Israel was linked to contaminated "
+      "streams (Dadon et al., 2018).", {"color": MUTED})],
+], size=19, after=8)
 
 # 2. The data (KPI tiles)
-y = TOP + h + G; h = Cm(13.6)
+y = TOP + h + G; h = Cm(14.4)
 cx, cy, cw = section(X1, y, COL, h, 2, "The Data", color=WATER)
 tw = int((cw - Cm(0.6)) / 2); th = Cm(3.9)
 for i, (num, lab) in enumerate([
@@ -308,111 +309,119 @@ for i, (num, lab) in enumerate([
     box(tx, ty, tw, th, fill=WATER_SOFT, line=None, radius=0.1)
     text(tx, ty + Cm(0.35), tw, Cm(2.1), num, size=48 if len(num) < 8 else 40, bold=True, color=WATER, align=PP_ALIGN.CENTER, font=HEAD_FONT)
     text(tx, ty + Cm(2.55), tw, Cm(1.0), lab, size=19, color=MUTED, align=PP_ALIGN.CENTER)
-text(cx, cy + 2 * th + Cm(0.8), cw, Cm(1.6), "Bacteria, organic load, nutrients, oxygen, pH, minerals and metals — about 80 parameters.",
-     size=17, color=MUTED)
+text(cx, cy + 2 * th + Cm(0.8), cw, Cm(1.6),
+     f"Ministry of Environmental Protection (data.gov.il), about {len(meta['parameters'])} parameters: "
+     "bacteria, organic load, nutrients, oxygen, pH, minerals and metals.", size=17, color=MUTED)
 
-# 3. Research questions
-y = y + h + G; h = Cm(15.4)
+# 3. Research questions (as defined in HW1)
+y = y + h + G; h = Cm(16.6)
 cx, cy, cw = section(X1, y, COL, h, 3, "Research Questions")
 rqs = [
-    ("RQ1", "How long does it take a polluted stream to clear, depending on flow?"),
-    ("RQ2", "How do flow, temperature and turbidity drive microbial pollution across the seasons?"),
-    ("RQ3", "How do field indicators (conductivity, turbidity) relate to bathing safety?"),
-    ("RQ4", "How well do ecological-model forecasts match field measurements?"),
-    ("RQ5", "Can chemical variables act as early indicators of dangerous bacteria?"),
+    ("RQ1", "Do fecal-coliform levels differ between spring and autumn samples?"),
+    ("RQ2", "How does stream flow relate to fecal-coliform levels?"),
+    ("RQ3", "Do physico-chemical measures (suspended solids, temperature, conductivity, dissolved O₂) predict fecal coliforms?"),
+    ("RQ4", "Is the traffic-light status related to the region of the country?"),
+    ("RQ5", "How well does the model forecast match field measurements?"),
 ]
-for i, (tag, q) in enumerate(rqs):
-    ry = cy + i * Cm(2.4)
-    addressed = tag in ("RQ2", "RQ4")
-    pill(cx, ry + Cm(0.1), Cm(2.4), Cm(1.1), tag, GREEN if addressed else GREEN_SOFT, WHITE if addressed else GREEN, size=18)
-    text(cx + Cm(2.9), ry, cw - Cm(2.9), Cm(2.4), q, size=20)
-text(cx, cy + 5 * Cm(2.4), cw, Cm(1.0), [[("■ ", {"color": GREEN}), ("addressed in this release (see sections 7–8)", {})]],
+ry = cy
+for tag, q in rqs:
+    rh = Cm(3.0) if len(q) > 75 else Cm(2.35)
+    answered = tag == "RQ5"
+    pill(cx, ry + Cm(0.1), Cm(2.4), Cm(1.1), tag, GREEN if answered else GREEN_SOFT, WHITE if answered else GREEN, size=18)
+    text(cx + Cm(2.9), ry, cw - Cm(2.9), rh, q, size=19)
+    ry += rh
+text(cx, ry + Cm(0.2), cw, Cm(1.0), [[("■ ", {"color": GREEN}), ("answered in the app — see section 9", {})]],
      size=17, color=MUTED)
 
-# 4. Requirements
+# 4. Requirements (the 5 FR + 5 NFR from HW1)
 y = y + h + G; h = FOOT_Y - G - y
 cx, cy, cw = section(X1, y, COL, h, 4, "Requirements")
 fr = [
-    "Interactive traffic-light map (green / amber / red) of stream safety",
-    "Colors follow official limits (Ministry of Health, Inbar regulations)",
-    "Every warning lists each parameter, its value and the limit crossed",
-    "Station page: latest values, history charts, full lab table",
-    "3-day forecast from ecological models (logistic growth)",
-    "Nearest station within limits suggested as an alternative",
+    "Traffic-light map of all monitoring stations, with region / status filters and search",
+    "Station page: one-line status + “why?” — each parameter over its limit, the value, the limit and its source",
+    "History chart with the official limit lines, and a table of the latest sample",
+    "3-day fecal-coliform forecast (logistic growth) and model simulations compared with the field",
+    "Updates feed, nearby safe alternative, navigation and share link",
 ]
 nfr = [
-    ("Usability", "an answer in under 3 taps"),
-    ("Accessibility", "status shown by icon + text, not color alone (WCAG 2.1)"),
-    ("Performance", "pre-rendered static pages, offline service worker"),
-    ("Reliability", "sample date on every reading; old data flagged"),
-    ("Privacy", "no accounts, no personal data collected"),
+    ("Availability", "viewed pages and data keep working offline"),
+    ("Performance", "station page loads within 2 s on a cellular network"),
+    ("Usability", "an answer in at most 3 taps, Hebrew right-to-left"),
+    ("Accessibility", "WCAG 2.1 AA; status by icon + word, not color alone"),
+    ("Reliability", "official limits in one tested file; every value dated"),
 ]
 text(cx, cy, cw, Cm(1.0), "Functional", size=22, bold=True, color=GREEN)
-text(cx, cy + Cm(1.2), cw, Cm(9.0), [[("✓  ", {"bold": True, "color": SAFE}), (t, {})] for t in fr], size=18, after=4)
-ny = cy + Cm(9.6)
+text(cx, cy + Cm(1.2), cw, Cm(10.0), [[("✓  ", {"bold": True, "color": SAFE}), (t, {})] for t in fr], size=18, after=5)
+ny = cy + Cm(11.2)
 text(cx, ny, cw, Cm(1.0), "Non-functional", size=22, bold=True, color=GREEN)
-text(cx, ny + Cm(1.2), cw, Cm(8.0), [[(f"{a}: ", {"bold": True}), (b, {"color": MUTED})] for a, b in nfr], size=18, after=4)
+text(cx, ny + Cm(1.2), cw, Cm(7.0), [[(f"{a}: ", {"bold": True}), (b, {"color": MUTED})] for a, b in nfr], size=18, after=5)
 
 # ── Columns 2–3 ──────────────────────────────────────────────────────────────
-# 5. The app (hero)
-y = TOP; h = Cm(27.6)
-cx, cy, cw = section(X2, y, WIDE, h, 5, "The App — Upper Jordan Sources, Kfar Blum & Amir")
-# Three phones centred in a row, four feature callouts in a row underneath.
-ph_h = Cm(16.8); ph_w = int(ph_h * 1170 / 2532); ph_gap = Cm(1.6)
-row_w = 3 * ph_w + 2 * ph_gap
-px0 = cx + int((cw - row_w) / 2)
-phones = [
-    ("phone-map.png", "Traffic-light map"),
-    ("phone-station.png", "Station page"),
-    ("phone-updates.png", "Updates feed"),
+# 5. The app (hero): four phone screens, one caption card under each
+y = TOP; h = Cm(26.6)
+cx, cy, cw = section(X2, y, WIDE, h, 5, "The App")
+ph_h = Cm(17.6); ph_w = int(ph_h * 1170 / 2532); ph_gap = int((cw - 4 * ph_w) / 3)
+screens = [
+    ("phone-map.png", "Traffic-light map",
+     "Green, amber or red from each station's latest sample. Opens on the Upper Jordan sources, where the Snir, Dan and Hermon meet."),
+    ("phone-station.png", "Why red?",
+     "Every parameter over its official limit, with the value, the limit and its source; forecast, nearby safe alternative, Waze."),
+    ("phone-updates.png", "Updates feed",
+     "The latest sample from every station, with a regional status ring and each exceedance spelled out."),
+    ("phone-papers.png", "Ask the papers",
+     f"A RAG chat over {STATS['papers']} open-access papers: exact quotes with page and APA citation; a short written answer when a Gemini key is set."),
 ]
-for i, (fn, cap) in enumerate(phones):
-    px = px0 + i * (ph_w + ph_gap)
-    picture(ASSETS / fn, px, cy, ph_w, ph_h, name=f"Screenshot {cap}")
-    text(px, cy + ph_h + Cm(0.3), ph_w, Cm(1.0), cap, size=18, color=MUTED, align=PP_ALIGN.CENTER)
-callouts = [
-    ("Traffic light", "Green, amber or red from each station's latest lab sample. The map opens where the Snir, Dan and Hermon form the Jordan."),
-    ("Why red?", "Every parameter over its official limit is listed, e.g. “Fecal coliforms: 950 cfu/100ml — above 400 (Ministry of Health)”."),
-    ("Forecast", "A logistic-growth model projects bacteria for today + 3 days, from the last sample toward the seasonal level."),
-    ("Install & offline", "A PWA: “Add to Home Screen” on iPhone or Android; keeps working with weak reception."),
-]
-k_gap = Cm(0.6)
-k_w = int((cw - 3 * k_gap) / 4)
-ky = cy + ph_h + Cm(1.6)
-k_h = y + h - ky - Cm(0.8)
-for i, (t, d) in enumerate(callouts):
-    kx = cx + i * (k_w + k_gap)
-    box(kx, ky, k_w, k_h, fill=GREEN_SOFT if i % 2 == 0 else WATER_SOFT, line=None, radius=0.08)
-    text(kx + Cm(0.5), ky + Cm(0.4), k_w - Cm(1.0), k_h - Cm(0.6),
-         [[(t, {"bold": True, "size": 22, "color": GREEN if i % 2 == 0 else WATER})], [(d, {"size": 16})]], after=3)
+cap_y = cy + ph_h + Cm(0.5)
+cap_h = y + h - cap_y - Cm(0.7)
+for i, (fn, t, d) in enumerate(screens):
+    px = cx + i * (ph_w + ph_gap)
+    picture(ASSETS / fn, px, cy, ph_w, ph_h, name=f"Screenshot {t}")
+    soft, col = (GREEN_SOFT, GREEN) if i % 2 == 0 else (WATER_SOFT, WATER)
+    box(px, cap_y, ph_w, cap_h, fill=soft, line=None, radius=0.08)
+    text(px + Cm(0.4), cap_y + Cm(0.35), ph_w - Cm(0.8), cap_h - Cm(0.5),
+         [[(t, {"bold": True, "size": 20, "color": col})], [(d, {"size": 15})]], after=2)
 
-# 6. Architecture / data flow
-y = y + h + G; h = Cm(9.4)
+# 6. Architecture / data flow: monitoring data (top row) and the papers corpus (bottom row)
+y = y + h + G; h = Cm(13.3)
 cx, cy, cw = section(X2, y, WIDE, h, 6, "How It Works", color=WATER)
-steps = [
-    ("data.gov.il", f"Ministry of Env. Protection\n{STATS['rows']:,} samples"),
+
+
+def flow(row_y, steps, row_h=Cm(3.6)):
+    n = len(steps); aw = Cm(1.1)
+    sw_ = int((cw - (n - 1) * (aw + Cm(0.4))) / n)
+    for i, (t, d) in enumerate(steps):
+        sx = cx + i * (sw_ + aw + Cm(0.4))
+        box(sx, row_y, sw_, row_h, fill=WATER_SOFT if i % 2 == 0 else GREEN_SOFT, line=None, radius=0.1)
+        text(sx + Cm(0.3), row_y + Cm(0.35), sw_ - Cm(0.6), row_h - Cm(0.5),
+             [[(t, {"bold": True, "size": 18, "color": WATER if i % 2 == 0 else GREEN})]]
+             + [[(line, {"size": 14, "color": MUTED})] for line in d.split("\n")],
+             align=PP_ALIGN.CENTER, after=2)
+        if i < n - 1:
+            ar = slide.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, sx + sw_ + Cm(0.2), row_y + row_h / 2 - Cm(0.55), aw, Cm(1.1))
+            ar.fill.solid(); ar.fill.fore_color.rgb = NAVY; ar.line.fill.background(); ar.shadow.inherit = False
+
+
+text(cx, cy - Cm(0.2), cw, Cm(0.9), "Monitoring data", size=18, bold=True, color=NAVY)
+flow(cy + Cm(0.8), [
+    ("data.gov.il", f"stream monitoring\n{STATS['rows']:,} samples"),
     ("build-data script", f"clean, group, place on map\n({STATS['official_coords']} official coordinates)"),
     ("Static JSON", "station index +\nhistory per station"),
-    ("Next.js PWA", "224 pre-rendered pages,\nservice worker"),
-    ("Phone home screen", "no login, no server,\nworks offline"),
-]
-n = len(steps); aw = Cm(1.3)
-sw_ = int((cw - (n - 1) * (aw + Cm(0.4))) / n)
-for i, (t, d) in enumerate(steps):
-    sx = cx + i * (sw_ + aw + Cm(0.4))
-    box(sx, cy, sw_, Cm(4.9), fill=WATER_SOFT if i % 2 == 0 else GREEN_SOFT, line=None, radius=0.1)
-    text(sx + Cm(0.3), cy + Cm(0.4), sw_ - Cm(0.6), Cm(4.3),
-         [[(t, {"bold": True, "size": 21, "color": WATER if i % 2 == 0 else GREEN})]]
-         + [[(line, {"size": 17, "color": MUTED})] for line in d.split("\n")],
-         align=PP_ALIGN.CENTER, after=4)
-    if i < n - 1:
-        ar = slide.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, sx + sw_ + Cm(0.2), cy + Cm(1.85), aw, Cm(1.2))
-        ar.fill.solid(); ar.fill.fore_color.rgb = NAVY; ar.line.fill.background(); ar.shadow.inherit = False
-text(cx, cy + Cm(5.3), cw, Cm(0.9), "Stack: Next.js · React · TypeScript · Tailwind CSS · Leaflet + OpenStreetMap · Recharts",
-     size=18, color=MUTED, align=PP_ALIGN.CENTER)
+    ("Next.js PWA", f"{STATS['stations']} pre-rendered station\npages, service worker"),
+    ("Phone", "home-screen install,\nno login, works offline"),
+])
+text(cx, cy + Cm(4.7), cw, Cm(0.9), "Ask the papers (RAG)", size=18, bold=True, color=NAVY)
+flow(cy + Cm(5.7), [
+    (f"{STATS['papers']} papers (PDF)", "open access,\nAPA from Google Scholar"),
+    ("build-papers script", f"{STATS['passages']} passages,\neach keeps its page"),
+    ("R · in the browser", "BM25 search, Hebrew\nor English, top 5 quotes"),
+    ("A · /api/ask", "server adds the quotes\nto the prompt"),
+    ("G · Gemini", "short answer citing [n];\nquotes only without a key"),
+])
+text(cx, cy + Cm(9.5), cw, Cm(0.9),
+     "Stack: Next.js · React · TypeScript · Tailwind CSS · Leaflet + OpenStreetMap · Recharts · Gemini API (optional) · Vitest", size=16, color=MUTED, align=PP_ALIGN.CENTER)
 
 # 7. Traffic-light rules (left) + 8. Models (right)
-y = y + h + G; h = Cm(15.6)
+y = y + h + G; h = Cm(13.7)
 cx, cy, cw = section(X2, y, COL, h, 7, "Official Limits")
 text(cx, cy, cw, Cm(2.2), [
     [("Green ", {"bold": True, "color": SAFE}), ("all limits met · ", {}),
@@ -422,7 +431,7 @@ rows = [("Parameter", "Amber above", "Red above"),
         ("Fecal coliforms*", "200", "400"), ("BOD", "10", "15"), ("COD", "70", "100"),
         ("Ammonia", "1.5", "2.5"), ("Total phosphorus", "1", "2"), ("Suspended solids", "10", "15"),
         ("Dissolved O₂", "—", "below 3")]
-tbl = slide.shapes.add_table(len(rows), 3, cx, cy + Cm(1.6), cw, Cm(len(rows) * 1.15)).table
+tbl = slide.shapes.add_table(len(rows), 3, cx, cy + Cm(1.9), cw, Cm(len(rows) * 1.0)).table
 tbl.columns[0].width = int(cw * 0.46); tbl.columns[1].width = int(cw * 0.27); tbl.columns[2].width = cw - tbl.columns[0].width - tbl.columns[1].width
 for r, row in enumerate(rows):
     for c, val in enumerate(row):
@@ -435,9 +444,9 @@ for r, row in enumerate(rows):
         run = p.add_run(); run.text = val
         run.font.size = Pt(17); run.font.name = BODY_FONT; run.font.bold = r == 0 or c == 2
         run.font.color.rgb = WHITE if r == 0 else DANGER if c == 2 else CAUTION if c == 1 and val != "—" else FG
-text(cx, cy + Cm(1.6) + Cm(len(rows) * 1.15) + Cm(0.35), cw, Cm(3.2), [
-    [("* Ministry of Health, streams (cfu/100 ml). Others: Inbar regulations 2010, discharge to streams, "
-      "monthly-average / maximum (mg/l); metals, chloride, sodium, oil and detergents likewise.", {})]], size=13, color=MUTED)
+text(cx, cy + Cm(1.9) + Cm(len(rows) * 1.0) + Cm(0.35), cw, Cm(2.4), [
+    [("* Ministry of Health, streams (cfu/100 ml). Others: Inbar regulations 2010, discharge to streams (mg/l); "
+      "metals, chloride, sodium, oil and detergents likewise.", {})]], size=13, color=MUTED)
 
 cx, cy, cw = section(X3, y, COL, h, 8, "Ecological Models", color=WATER)
 eqs = [
@@ -447,7 +456,7 @@ eqs = [
      "Protozoa graze on bacteria: an interactive simulator shows the natural boom-and-bust cycle."),
 ]
 for i, (t, eq, d) in enumerate(eqs):
-    ey = cy + i * Cm(6.3)
+    ey = cy + i * Cm(5.5)
     text(cx, ey, cw, Cm(1.0), t, size=21, bold=True, color=WATER)
     box(cx, ey + Cm(1.2), cw, Cm(1.8), fill=WATER_SOFT, line=None, radius=0.15)
     text(cx, ey + Cm(1.2), cw, Cm(1.8), eq, size=24, font="Cambria Math", align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, color=NAVY)
@@ -459,7 +468,7 @@ cx, cy, cw = section(X2, y, COL, h, 9, "Model vs. Field")
 cd = CategoryChartData()
 cd.categories = MONTHS
 cd.add_series("Median fecal coliforms", [x if x is not None else 0 for x in monthly])
-gf = slide.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, cx, cy, cw, Cm(7.0), cd)
+gf = slide.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, cx, cy - Cm(0.3), cw, Cm(6.4), cd)
 gf.name = "Hermon seasonality chart"
 ch = gf.chart
 ch.has_legend = False
@@ -484,10 +493,10 @@ for i, (num, lab, col, soft) in enumerate([
     (f"{STATS['hermon_acc']}%", f"correct light at Hermon\n({STATS['hermon_n']} samples)", SAFE, SAFE_SOFT),
     (f"{STATS['overall_acc']}%", f"correct light, all stations\n({STATS['overall_n']:,} samples)", WATER, WATER_SOFT),
 ]):
-    kx_ = cx + i * (kw + Cm(0.6)); ky_ = cy + Cm(7.2)
-    box(kx_, ky_, kw, Cm(3.7), fill=soft, line=None, radius=0.1)
-    text(kx_, ky_ + Cm(0.2), kw, Cm(1.9), num, size=44, bold=True, color=col, align=PP_ALIGN.CENTER, font=HEAD_FONT)
-    text(kx_, ky_ + Cm(2.1), kw, Cm(1.5), [[(line, {})] for line in lab.split("\n")], size=14, color=MUTED, align=PP_ALIGN.CENTER)
+    kx_ = cx + i * (kw + Cm(0.6)); ky_ = cy + Cm(6.2)
+    box(kx_, ky_, kw, Cm(3.1), fill=soft, line=None, radius=0.1)
+    text(kx_, ky_ + Cm(0.1), kw, Cm(1.8), num, size=40, bold=True, color=col, align=PP_ALIGN.CENTER, font=HEAD_FONT)
+    text(kx_, ky_ + Cm(1.85), kw, Cm(1.3), [[(line, {})] for line in lab.split("\n")], size=14, color=MUTED, align=PP_ALIGN.CENTER)
 
 cx, cy, cw = section(X3, y, COL, h, 10, "Key Findings")
 findings = [
@@ -500,26 +509,29 @@ findings = [
     [("Pollution is common: ", {"bold": True}),
      (f"{STATS['share_over_400']}% of all {STATS['fcoli_n']:,} fecal-coliform samples are above the Ministry of Health limit of 400.", {})],
     [("Model vs. field: ", {"bold": True}),
-     ("the seasonal model gets the usual level right but misses sudden spikes, so a fresh sample always beats the forecast.", {})],
+     (f"across all stations the seasonal model flagged {STATS['red_caught']}% of the {STATS['red_n']:,} samples "
+      "that were actually red.", {})],
 ]
-text(cx, cy, cw, Cm(7.5), findings, size=16, after=4)
-box(cx, cy + Cm(7.7), cw, Cm(3.4), fill=CAUTION_SOFT, line=None, radius=0.08)
-text(cx + Cm(0.5), cy + Cm(7.9), cw - Cm(1.0), Cm(3.0), [
+text(cx, cy, cw, Cm(6.2), findings, size=15, after=3)
+box(cx, cy + Cm(6.4), cw, Cm(2.9), fill=CAUTION_SOFT, line=None, radius=0.08)
+text(cx + Cm(0.4), cy + Cm(6.55), cw - Cm(0.8), Cm(2.7), [
     [("Limitations: ", {"bold": True, "color": CAUTION}),
-     (f"the source has no GPS — {STATS['official_coords']} stations use official Water Authority coordinates, the rest are "
-      "estimated from their names; the newest sample is a year old; the app shows the last sample, not live conditions.", {})]], size=15)
+     (f"no GPS in the source — {STATS['official_coords']} stations use official Water Authority coordinates, the rest are "
+      f"estimated; newest sample: {STATS['last_sample']}; the color is the last sample, not live conditions.", {})]], size=14)
 
 # ── Footer ───────────────────────────────────────────────────────────────────
 fy = FOOT_Y + Cm(0.2)
-box(M, fy, SW - 2 * M - Cm(5.0) - G, Cm(3.9), fill=NAVY, line=None, radius=0.12, name="Footer")
-text(M + Cm(1.0), fy, SW - 2 * M - Cm(7.0) - G, Cm(3.9), [
-    [("Developed by Shaked Malul, Adi Peled & Or Orbach", {"bold": True}),
-     ("   ·   Advisor: Dr. Naomi Unkelos-Shpigel   ·   Braude College of Engineering, Karmiel", {})],
+box(M, fy, SW - 2 * M - Cm(6.4) - G, Cm(3.9), fill=NAVY, line=None, radius=0.12, name="Footer")
+text(M + Cm(1.0), fy, SW - 2 * M - Cm(8.4) - G, Cm(3.9), [
+    [("Department of Software Engineering", {"bold": True}),
+     ("   ·   Braude College of Engineering, Karmiel", {})],
     [(f"Data: Israeli stream water-quality monitoring, {STATS['years']} · Map © OpenStreetMap contributors", {"size": 17, "color": RGBColor(0xC9, 0xD2, 0xEA)})],
 ], size=21, color=WHITE, anchor=MSO_ANCHOR.MIDDLE, after=4)
-qr = box(SW - M - Cm(5.0), fy, Cm(5.0), Cm(3.9), fill=CARD, line=NAVY, radius=0.12, name="QR placeholder")
-text(SW - M - Cm(5.0), fy, Cm(5.0), Cm(3.9), [[("Demo QR", {"bold": True, "size": 20, "color": NAVY})],
-     [("added after deployment", {"size": 14, "color": MUTED})]], align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+# QR to the GitHub repository (assets/qr-github.png, made with segno). Swap for a demo QR once the site is deployed.
+box(SW - M - Cm(6.4), fy, Cm(6.4), Cm(3.9), fill=CARD, line=NAVY, radius=0.12, name="QR card")
+picture(ASSETS / "qr-github.png", SW - M - Cm(6.1), fy + Cm(0.3), Cm(3.3), Cm(3.3), name="QR GitHub", border=False)
+text(SW - M - Cm(2.7), fy, Cm(2.5), Cm(3.9), [[("Code on", {"size": 14, "color": MUTED})], [("GitHub", {"bold": True, "size": 18, "color": NAVY})]],
+     align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 
 prs.save(OUT)
 print("saved", OUT)
