@@ -134,7 +134,7 @@ export default function PapersChat({ canWriteAnswers = false, raised = false }: 
         aria-label={open ? 'סגירת השאלות למאמרים' : 'שאלו את המאמרים'}
         aria-expanded={open}
         title="שאלו את המאמרים"
-        className={`fixed right-4 ${raised ? 'bottom-[calc(env(safe-area-inset-bottom)+6.5rem)]' : 'bottom-[calc(env(safe-area-inset-bottom)+4.75rem)]'} z-[550] flex h-14 min-w-14 items-center justify-center gap-2 rounded-full bg-linear-to-tr from-accent to-water px-4 text-accent-fg shadow-pop transition-transform hover:scale-105 lg:right-[17rem] lg:bottom-8 lg:px-5 ${open ? 'max-lg:hidden' : ''}`}
+        className={`fixed right-4 ${raised ? 'bottom-[calc(env(safe-area-inset-bottom)+6.5rem)]' : 'bottom-[calc(env(safe-area-inset-bottom)+4.75rem)]'} z-[550] flex h-14 min-w-14 items-center justify-center gap-2 rounded-full bg-accent px-4 hover:bg-accent-hover text-accent-fg shadow-pop transition-transform hover:scale-105 lg:right-[17rem] lg:bottom-8 lg:px-5 ${open ? 'max-lg:hidden' : ''}`}
       >
         {open ? <X className="size-6" aria-hidden /> : <BookOpenText className="size-6" aria-hidden />}
         <span className="hidden text-sm font-bold lg:inline">{open ? 'סגירה' : 'שאלו את המאמרים'}</span>
@@ -148,7 +148,7 @@ export default function PapersChat({ canWriteAnswers = false, raised = false }: 
           className="nw-chat-in fixed inset-0 z-[1100] flex flex-col overflow-hidden bg-surface lg:inset-auto lg:right-[17rem] lg:bottom-28 lg:h-[min(700px,calc(100dvh-9rem))] lg:w-[440px] lg:rounded-2xl lg:border lg:border-border lg:shadow-pop"
         >
           {/* Header */}
-          <div className="safe-top bg-linear-to-l from-accent to-water text-accent-fg shadow-md">
+          <div className="safe-top bg-accent text-accent-fg shadow-md">
             <div className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-fg/15">
@@ -246,7 +246,7 @@ export default function PapersChat({ canWriteAnswers = false, raised = false }: 
 
 function BotAvatar() {
   return (
-    <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-linear-to-br from-accent to-water text-accent-fg shadow-sm">
+    <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-accent text-accent-fg shadow-sm">
       <BookOpenText className="size-4" aria-hidden />
     </span>
   );
