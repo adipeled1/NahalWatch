@@ -39,7 +39,7 @@ export default function StationSummary({
             <MapPin className="size-3.5" aria-hidden />
             {station.stream}
           </div>
-          <h2 className="mt-0.5 text-lg font-bold leading-tight">{station.name}</h2>
+          <h2 className="mt-0.5 text-base font-bold leading-tight">{station.name}</h2>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           {onClose && (

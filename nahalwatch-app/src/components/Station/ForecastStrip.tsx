@@ -3,7 +3,8 @@ import type { forecastFcoli } from '@/lib/models';
 import { STATUS_RANK, fmt, severityOf, type Severity, type Status } from '@/lib/quality';
 
 type Forecast = NonNullable<ReturnType<typeof forecastFcoli>>;
-const dayFmt = new Intl.DateTimeFormat('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric' });
+// Day.month only ("30.11"): with a weekday the 12px label wraps in a quarter of a phone's width.
+const dayFmt = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'numeric' });
 
 const TONE: Record<Severity, { text: string; bg: string; label: string }> = {
   danger: { text: 'text-danger', bg: 'bg-danger-soft', label: 'אזהרה' },
@@ -51,15 +52,15 @@ export function ForecastStrip({ forecast, status }: { forecast: Forecast; status
           const c = TONE[BY_RANK[Math.max(SEV_RANK[severityOf('Fcoli', p.value)], floor)]];
           return (
             <li key={p.date} className={`rounded-lg px-1.5 py-1.5 text-center ${c.bg}`}>
-              <div className="text-[11px] text-muted">{i === 0 ? 'היום' : dayFmt.format(new Date(p.date))}</div>
+              <div className="text-xs text-muted">{i === 0 ? 'היום' : dayFmt.format(new Date(p.date))}</div>
               <div className={`num text-sm font-bold ${c.text}`}>{fmt(p.value)}</div>
-              <div className={`text-[11px] font-semibold ${c.text}`}>{c.label}</div>
+              <div className={`text-xs font-semibold ${c.text}`}>{c.label}</div>
             </li>
           );
         })}
       </ol>
       {held && (
-        <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
+        <p className="mt-1.5 text-xs leading-relaxed text-muted">
           המודל צופה ירידה, אבל הצבע נשאר לפי הדגימה האחרונה: רק דגימה חדשה יכולה לבטל אזהרה.
         </p>
       )}

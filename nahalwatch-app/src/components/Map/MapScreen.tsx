@@ -127,7 +127,7 @@ export default function MapScreen() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="חיפוש נחל או תחנה…"
             aria-label="חיפוש נחל או תחנה"
-            className="h-11 w-full rounded-xl border border-border bg-surface pr-10 pl-10 text-[15px] shadow-pop outline-none placeholder:text-faint focus:border-accent"
+            className="h-11 w-full rounded-xl border border-border bg-surface pr-10 pl-10 text-base shadow-pop outline-none placeholder:text-faint focus:border-accent"
           />
           {query && (
             <button type="button" onClick={() => setQuery('')} aria-label="ניקוי חיפוש" className="absolute top-1/2 left-2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted">

@@ -273,7 +273,7 @@ function EmptyState({ index, onAsk, generation }: { index: PapersIndex | null; o
         <div className="mb-2 text-xs font-semibold text-faint">שאלות לדוגמה</div>
         <div className="flex flex-col gap-2">
           {SUGGESTIONS.map((s) => (
-            <button key={s} type="button" onClick={() => onAsk(s)} className="rounded-xl border border-border bg-surface px-3.5 py-2.5 text-start text-sm font-medium text-fg shadow-sm transition-colors hover:border-accent hover:bg-accent-soft">
+            <button key={s} type="button" onClick={() => onAsk(s)} className="rounded-xl border border-border bg-surface px-3.5 py-2.5 text-start text-sm text-fg shadow-sm transition-colors hover:border-accent hover:bg-accent-soft">
               {s}
             </button>
           ))}
@@ -320,7 +320,7 @@ function AnswerBubble({ id, answer, count }: { id: number; answer: Answer; count
   const jump = (n: number) => document.getElementById(`q-${id}-${n}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
     <div className="rounded-2xl rounded-ss-sm border border-accent/30 bg-accent-soft/40 px-3.5 py-3 shadow-sm">
-      <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-accent">
+      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-accent">
         <Sparkles className="size-3.5" aria-hidden />
         תשובה מסוכמת מתוך הציטוטים
       </div>
@@ -328,7 +328,7 @@ function AnswerBubble({ id, answer, count }: { id: number; answer: Answer; count
         {splitCitations(answer.text, count).map((part, i) =>
           part.cite ? (
             <button key={i} type="button" onClick={() => jump(part.cite!)} aria-label={`ציטוט ${part.cite}`}
-              className="num mx-0.5 inline-grid size-5 place-items-center rounded-full bg-accent text-[10px] font-bold text-accent-fg align-middle hover:bg-accent-hover">
+              className="num mx-0.5 inline-grid size-5 place-items-center rounded-full bg-accent text-xs font-bold text-accent-fg align-middle hover:bg-accent-hover">
               {part.cite}
             </button>
           ) : (
@@ -336,7 +336,7 @@ function AnswerBubble({ id, answer, count }: { id: number; answer: Answer; count
           ),
         )}
       </p>
-      <p className="mt-2 text-[11px] leading-relaxed text-faint">נכתב על ידי מודל שפה רק מתוך הקטעים שלמטה. בדקו מול הציטוטים.</p>
+      <p className="mt-2 text-xs leading-relaxed text-faint">נכתב על ידי מודל שפה רק מתוך הקטעים שלמטה. בדקו מול הציטוטים.</p>
     </div>
   );
 }
@@ -360,8 +360,8 @@ function BotAnswer({ id, result, answer }: { id: number; result: SearchResult; a
             <>לא מצאתי במאמרים קטע שמתאים לשאלה. נסו מילים אחרות (למשל גשם, עכירות, E. coli, טמפרטורה) או אחת מהשאלות לדוגמה.</>
           )}
           {words.length > 0 && (
-            <div className="mt-1 text-[11px] text-faint">
-              חיפשתי: <span dir="ltr" className="font-medium">{words.join(' · ')}</span>
+            <div className="mt-1 text-xs text-faint">
+              חיפשתי: <span dir="ltr" className="font-semibold">{words.join(' · ')}</span>
             </div>
           )}
         </div>
@@ -377,15 +377,15 @@ function QuoteCard({ anchor, hit, n, terms }: { anchor: string; hit: SearchHit; 
   return (
     <article id={anchor} className="scroll-mt-4 overflow-hidden rounded-xl border border-border bg-surface shadow-card">
       <header className="flex items-center gap-2 border-b border-border px-3 py-2">
-        <span className="num grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-[11px] font-bold text-accent">{n}</span>
-        <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-fg">
+        <span className="num grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent">{n}</span>
+        <span className="min-w-0 flex-1 truncate text-sm font-bold text-fg">
           <bdi dir="ltr">{paper.short} ({paper.year})</bdi>
         </span>
         <span className="shrink-0 text-xs text-muted">עמ׳ <span className="num">{hit.page}</span></span>
       </header>
 
       <blockquote dir="ltr" lang="en" className="px-3.5 py-3 text-left">
-        <p className="border-l-[3px] border-water/50 pl-3 text-[13.5px] leading-relaxed text-fg">
+        <p className="border-l-[3px] border-water/50 pl-3 text-sm leading-relaxed text-fg">
           “{highlight(hit.chunk.t, terms).map((part, i) =>
             part.hit ? <mark key={i} className="rounded-sm bg-water-soft px-0.5 font-semibold text-water">{part.text}</mark> : part.text,
           )}”

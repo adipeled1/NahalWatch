@@ -107,7 +107,7 @@ export function HistoryChart({ samples, expert }: { samples: Sample[]; expert: b
               domain={['dataMin', 'dataMax']}
               tickFormatter={(t) => new Date(t).getFullYear().toString()}
               stroke="var(--faint)"
-              fontSize={11}
+              fontSize={12}
               tickLine={false}
             />
             <YAxis
@@ -116,7 +116,7 @@ export function HistoryChart({ samples, expert }: { samples: Sample[]; expert: b
               allowDataOverflow={log}
               tickFormatter={(v) => fmt(v)}
               stroke="var(--faint)"
-              fontSize={11}
+              fontSize={12}
               width={52}
               tickLine={false}
             />
@@ -126,13 +126,13 @@ export function HistoryChart({ samples, expert }: { samples: Sample[]; expert: b
               formatter={(v, _name, item) => [`${fmt(Number(item?.payload?.raw ?? v))} ${info.unit}`, info.he]}
             />
             {rule?.dangerAbove != null && (
-              <ReferenceLine y={rule.dangerAbove} stroke="var(--danger)" strokeDasharray="5 4" label={{ value: `אזהרה ${fmt(rule.dangerAbove)}`, fill: 'var(--danger)', fontSize: 11, position: 'insideTopLeft' }} />
+              <ReferenceLine y={rule.dangerAbove} stroke="var(--danger)" strokeDasharray="5 4" label={{ value: `אזהרה ${fmt(rule.dangerAbove)}`, fill: 'var(--danger)', fontSize: 12, position: 'insideTopLeft' }} />
             )}
             {rule?.cautionAbove != null && (
-              <ReferenceLine y={rule.cautionAbove} stroke="var(--caution)" strokeDasharray="5 4" label={{ value: `חשוד ${fmt(rule.cautionAbove)}`, fill: 'var(--caution)', fontSize: 11, position: 'insideBottomLeft' }} />
+              <ReferenceLine y={rule.cautionAbove} stroke="var(--caution)" strokeDasharray="5 4" label={{ value: `חשוד ${fmt(rule.cautionAbove)}`, fill: 'var(--caution)', fontSize: 12, position: 'insideBottomLeft' }} />
             )}
             {rule?.dangerBelow != null && (
-              <ReferenceLine y={rule.dangerBelow} stroke="var(--danger)" strokeDasharray="5 4" label={{ value: `מינימום ${fmt(rule.dangerBelow)}`, fill: 'var(--danger)', fontSize: 11, position: 'insideBottomLeft' }} />
+              <ReferenceLine y={rule.dangerBelow} stroke="var(--danger)" strokeDasharray="5 4" label={{ value: `מינימום ${fmt(rule.dangerBelow)}`, fill: 'var(--danger)', fontSize: 12, position: 'insideBottomLeft' }} />
             )}
             <Line type="monotone" dataKey="v" stroke="var(--water)" strokeWidth={2} dot={{ r: 2.5, fill: 'var(--water)' }} activeDot={{ r: 5 }} isAnimationActive={false} />
           </LineChart>

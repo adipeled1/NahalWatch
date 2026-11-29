@@ -100,6 +100,14 @@
   --shadow-pop: var(--shadow-pop);
 }
 
+/* ── Type scale ─────────────────────────────────────────────────────────────
+   Four sizes, Tailwind's own classes; nothing else (checked by typeScale.test.ts):
+     text-2xl  24px  page title          font-extrabold (only here, and the NahalWatch brand)
+     text-base 16px  card / row title    font-bold; also every text input (iOS zooms into smaller ones)
+     text-sm   14px  body text           normal; font-semibold for emphasis and controls
+     text-xs   12px  secondary text      dates, units, captions, chart labels
+   Weights: normal · font-semibold · font-bold · font-extrabold (page titles). */
+
 html, body {
   background: var(--bg);
   color: var(--fg);
@@ -159,6 +167,6 @@ body {
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--water) 25%, transparent);
 }
 .nw-confluence {
-  font-size: 11px; font-weight: 700; color: var(--water); white-space: nowrap;
+  font-size: 12px; font-weight: 700; color: var(--water); white-space: nowrap;
   text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface), 0 0 3px var(--surface);
 }

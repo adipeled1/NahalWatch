@@ -36,17 +36,17 @@ export default function StationDetail({ station, candidates }: { station: Statio
 
       <header>
         <div className="flex items-center gap-1.5 text-sm font-semibold text-water"><MapPin className="size-4" aria-hidden />{station.stream}</div>
-        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight lg:text-3xl">{station.name}</h1>
+        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight">{station.name}</h1>
       </header>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.1fr_1fr]">
         {/* Answer card */}
         <Card className={`border-2 ${tone.border}`}>
           <div className={`rounded-t-2xl px-5 py-4 ${tone.bg}`}>
-            <div className={`flex items-center gap-2 text-xl font-bold ${tone.text}`}>
+            <div className={`flex items-center gap-2 text-base font-bold ${tone.text}`}>
               <tone.Icon className="size-6" aria-hidden />{a.headline}
             </div>
-            <p className="mt-1 text-[15px]">{a.familyAnswer}</p>
+            <p className="mt-1 text-sm">{a.familyAnswer}</p>
           </div>
           <div className="flex flex-col gap-3 p-5">
             {issues.length > 0 && (
@@ -115,8 +115,8 @@ function LatestValues({ station, a }: { station: Station; a: Assessment }) {
             return (
               <div key={k} className={`rounded-xl border px-3 py-2.5 ${style}`} title={info.explain}>
                 <div className="truncate text-xs text-muted">{info.he}</div>
-                <div className="num mt-0.5 text-lg font-bold">{station.latest.q?.[k] ?? ''}{fmt(station.latest.v[k])}</div>
-                <div className="text-[11px] text-faint" dir="ltr">{info.unit || ' '}</div>
+                <div className="num mt-0.5 text-base font-bold">{station.latest.q?.[k] ?? ''}{fmt(station.latest.v[k])}</div>
+                <div className="text-xs text-faint" dir="ltr">{info.unit || ' '}</div>
               </div>
             );
           })}

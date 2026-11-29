@@ -45,6 +45,10 @@ Lotka–Volterra). Hebrew, RTL, mobile-first; installable to the home screen.
   width/height positive (PowerPoint rejects the file otherwise).
 - Colors come from the CSS tokens in `src/app/globals.css` (light + dark), used through
   the semantic Tailwind names (`bg-surface`, `text-danger`, …). No raw hex in components.
+- Type scale: four sizes only — `text-2xl` page title, `text-base` card/row title and inputs,
+  `text-sm` body, `text-xs` secondary (chart labels 12px). `font-extrabold` only for page titles and
+  the brand; no `font-medium`. Defined at the top of `globals.css`; `src/app/typeScale.test.ts` fails
+  on anything else.
 - Station coordinates are hand-placed approximations in `data/station-coords.json`
   (the source has no GPS). Keys are `stream|station name` exactly as in the Excel.
 - `src/lib/*` must stay importable from server components: no `'use client'` and no React hooks there.

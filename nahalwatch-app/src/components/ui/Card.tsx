@@ -11,7 +11,7 @@ export function CardHeader({ title, subtitle, icon, action }: { title: ReactNode
       <div className="flex min-w-0 items-start gap-2.5">
         {icon && <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">{icon}</span>}
         <div className="min-w-0">
-          <h2 className="text-[15px] font-bold leading-tight">{title}</h2>
+          <h2 className="text-base font-bold leading-tight">{title}</h2>
           {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
         </div>
       </div>
@@ -55,8 +55,8 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
   return (
     <div className="rounded-xl border border-border bg-surface-2 px-3 py-2.5">
       <div className="text-xs text-muted">{label}</div>
-      <div className={`mt-0.5 text-xl font-bold ${color}`}>{value}</div>
-      {hint && <div className="mt-0.5 text-[11px] text-faint">{hint}</div>}
+      <div className={`mt-0.5 text-base font-bold ${color}`}>{value}</div>
+      {hint && <div className="mt-0.5 text-xs text-faint">{hint}</div>}
     </div>
   );
 }

@@ -11,7 +11,7 @@ export default function NotFound() {
       <span className="grid size-14 place-items-center rounded-full bg-surface-2 text-muted">
         <MapPinOff className="size-7" aria-hidden />
       </span>
-      <h1 className="text-xl font-extrabold">העמוד לא נמצא</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight">העמוד לא נמצא</h1>
       <p className="text-sm text-muted">ייתכן שהקישור שגוי, או שהתחנה כבר לא קיימת בנתונים.</p>
       <div className="flex gap-2">
         <Link href="/" className="rounded-xl bg-accent px-4 py-2 text-sm font-bold text-accent-fg hover:bg-accent-hover">למפה</Link>

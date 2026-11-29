@@ -100,10 +100,10 @@ function LogisticCard({ stationId, now }: { stationId: string; now: Date }) {
           <ResponsiveContainer>
             <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
               <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="t" type="number" domain={[0, 14]} tickCount={8} stroke="var(--faint)" fontSize={11} tickFormatter={(t) => `${t}d`} />
-              <YAxis stroke="var(--faint)" fontSize={11} width={48} tickFormatter={(v) => fmt(v)} />
+              <XAxis dataKey="t" type="number" domain={[0, 14]} tickCount={8} stroke="var(--faint)" fontSize={12} tickFormatter={(t) => `${t}d`} />
+              <YAxis stroke="var(--faint)" fontSize={12} width={48} tickFormatter={(v) => fmt(v)} />
               <Tooltip contentStyle={tooltipStyle} labelFormatter={(t) => `יום ${Number(t).toFixed(1)}`} formatter={(v) => [fmt(Math.round(Number(v))), 'cfu/100ml']} />
-              <ReferenceLine y={k} stroke="var(--water)" strokeDasharray="4 4" label={{ value: 'K', fill: 'var(--water)', fontSize: 11, position: 'right' }} />
+              <ReferenceLine y={k} stroke="var(--water)" strokeDasharray="4 4" label={{ value: 'K', fill: 'var(--water)', fontSize: 12, position: 'right' }} />
               <ReferenceLine y={FCOLI_DANGER} stroke="var(--danger)" strokeDasharray="5 4" />
               <ReferenceLine y={FCOLI_CAUTION} stroke="var(--caution)" strokeDasharray="5 4" />
               <Line dataKey="value" stroke="var(--accent)" strokeWidth={2.5} dot={false} isAnimationActive={false} />
@@ -137,8 +137,8 @@ function SeasonCard({ monthly }: { monthly: (number | null)[] }) {
           <ResponsiveContainer>
             <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
               <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="m" stroke="var(--faint)" fontSize={11} reversed />
-              <YAxis stroke="var(--faint)" fontSize={11} width={48} tickFormatter={(v) => fmt(v)} />
+              <XAxis dataKey="m" stroke="var(--faint)" fontSize={12} reversed />
+              <YAxis stroke="var(--faint)" fontSize={12} width={48} tickFormatter={(v) => fmt(v)} />
               <Tooltip contentStyle={tooltipStyle} formatter={(v) => [fmt(Number(v)), 'חציון cfu/100ml']} />
               <Bar dataKey="v" radius={[6, 6, 0, 0]}>
                 {data.map((d) => <Cell key={d.m} fill={d.has ? color(d.v) : 'var(--border)'} />)}
@@ -179,8 +179,8 @@ function BacktestCard({ stationId }: { stationId: string }) {
               <ResponsiveContainer>
                 <LineChart data={chart} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                   <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={(t) => String(new Date(t).getFullYear())} stroke="var(--faint)" fontSize={11} />
-                  <YAxis scale="log" domain={[1, 'auto']} allowDataOverflow stroke="var(--faint)" fontSize={11} width={52} tickFormatter={(v) => fmt(v)} />
+                  <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={(t) => String(new Date(t).getFullYear())} stroke="var(--faint)" fontSize={12} />
+                  <YAxis scale="log" domain={[1, 'auto']} allowDataOverflow stroke="var(--faint)" fontSize={12} width={52} tickFormatter={(v) => fmt(v)} />
                   <Tooltip contentStyle={tooltipStyle} labelFormatter={(t) => new Date(Number(t)).toLocaleDateString('he-IL')} formatter={(v, n) => [fmt(Number(v)), n === 'measured' ? 'נמדד' : 'מודל']} />
                   <Legend formatter={(v) => (v === 'measured' ? 'נמדד בשטח' : 'תחזית המודל')} wrapperStyle={{ fontSize: 12 }} />
                   <ReferenceLine y={FCOLI_DANGER} stroke="var(--danger)" strokeDasharray="5 4" />
@@ -215,8 +215,8 @@ function LotkaVolterraCard() {
             <ResponsiveContainer>
               <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="t" type="number" domain={[0, 30]} stroke="var(--faint)" fontSize={11} tickFormatter={(t) => `${t}d`} />
-                <YAxis stroke="var(--faint)" fontSize={11} width={40} />
+                <XAxis dataKey="t" type="number" domain={[0, 30]} stroke="var(--faint)" fontSize={12} tickFormatter={(t) => `${t}d`} />
+                <YAxis stroke="var(--faint)" fontSize={12} width={40} />
                 <Tooltip contentStyle={tooltipStyle} labelFormatter={(t) => `יום ${t}`} formatter={(v, n) => [Number(v).toFixed(1), n === 'prey' ? 'חיידקים (B)' : 'פרוטוזואה (P)']} />
                 <Legend formatter={(v) => (v === 'prey' ? 'חיידקים (טרף)' : 'פרוטוזואה (טורף)')} wrapperStyle={{ fontSize: 12 }} />
                 <Line dataKey="prey" stroke="var(--danger)" strokeWidth={2} dot={false} isAnimationActive={false} />

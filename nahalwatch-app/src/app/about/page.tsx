@@ -32,10 +32,10 @@ export default function AboutPage() {
           <div className="px-4 pb-4 text-sm leading-relaxed">
             <p>{meta.sourceDescription}.</p>
             <ul className="mt-2 grid grid-cols-2 gap-2 text-center">
-              <li className="rounded-xl bg-surface-2 p-2.5"><div className="num text-xl font-extrabold">{meta.rowCount.toLocaleString('he-IL')}</div><div className="text-xs text-muted">דגימות</div></li>
-              <li className="rounded-xl bg-surface-2 p-2.5"><div className="num text-xl font-extrabold">{meta.stationCount}</div><div className="text-xs text-muted">תחנות ניטור</div></li>
-              <li className="rounded-xl bg-surface-2 p-2.5"><div className="num text-xl font-extrabold">{meta.streamCount}</div><div className="text-xs text-muted">נחלים וקבוצות</div></li>
-              <li className="rounded-xl bg-surface-2 p-2.5"><div className="num text-xl font-extrabold">{meta.firstSample.slice(0, 4)}–{meta.lastSample.slice(0, 4)}</div><div className="text-xs text-muted">שנות ניטור</div></li>
+              <li className="rounded-xl bg-surface-2 p-2.5"><div className="num text-base font-bold">{meta.rowCount.toLocaleString('he-IL')}</div><div className="text-xs text-muted">דגימות</div></li>
+              <li className="rounded-xl bg-surface-2 p-2.5"><div className="num text-base font-bold">{meta.stationCount}</div><div className="text-xs text-muted">תחנות ניטור</div></li>
+              <li className="rounded-xl bg-surface-2 p-2.5"><div className="num text-base font-bold">{meta.streamCount}</div><div className="text-xs text-muted">נחלים וקבוצות</div></li>
+              <li className="rounded-xl bg-surface-2 p-2.5"><div className="num text-base font-bold">{meta.firstSample.slice(0, 4)}–{meta.lastSample.slice(0, 4)}</div><div className="text-xs text-muted">שנות ניטור</div></li>
             </ul>
             <p className="mt-3 text-xs text-muted">
               דגימה אחרונה במאגר: {dateFmt.format(new Date(meta.lastSample))}. בקובץ המקור אין קואורדינטות: חלק מהתחנות ממוקמות לפי רשימת התחנות ההידרומטריות הרשמית של רשות המים (data.gov.il), והשאר משוערות לפי שם התחנה (גשר, כביש, מעיין).
@@ -62,7 +62,7 @@ export default function AboutPage() {
                     <tr key={r.key} className="border-b border-border last:border-0">
                       <td className="py-1.5 font-semibold">{p.he}</td>
                       <td className="py-1.5 text-xs text-muted">{limitText(r)} <span dir="ltr">{p.unit}</span></td>
-                      <td className="py-1.5 text-end text-[11px] text-faint">{SOURCE_LABEL[r.source]}</td>
+                      <td className="py-1.5 text-end text-xs text-faint">{SOURCE_LABEL[r.source]}</td>
                     </tr>
                   );
                 })}

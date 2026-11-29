@@ -66,7 +66,7 @@ export function FindingList({ findings, variant = 'full' }: { findings: Finding[
         return (
           <li
             key={f.key}
-            className={`flex items-start gap-2 rounded-lg px-2.5 py-1.5 text-sm font-medium ${
+            className={`flex items-start gap-2 rounded-lg px-2.5 py-1.5 text-sm ${
               danger ? 'bg-danger-soft text-danger' : 'bg-caution-soft text-caution'
             }`}
           >

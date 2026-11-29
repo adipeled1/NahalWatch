@@ -17,7 +17,7 @@ export default function Error({ error, unstable_retry }: { error: Error & { dige
       <span className="grid size-14 place-items-center rounded-full bg-caution-soft text-caution">
         <TriangleAlert className="size-7" aria-hidden />
       </span>
-      <h1 className="text-xl font-extrabold">משהו השתבש בעמוד הזה</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight">משהו השתבש בעמוד הזה</h1>
       <p className="text-sm text-muted">
         לא הצלחנו להציג את העמוד. אפשר לנסות שוב, או לחזור למפה. אם אתם בשטח בלי קליטה, ייתכן שהעמוד לא נשמר במכשיר.
       </p>

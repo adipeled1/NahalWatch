@@ -46,7 +46,7 @@ export default function AppShell({ children, canWriteAnswers = false }: { childr
             );
           })}
         </nav>
-        <div className="mt-auto border-t border-border p-4 text-[11px] leading-relaxed text-faint">
+        <div className="mt-auto border-t border-border p-4 text-xs leading-relaxed text-faint">
           <div className="font-semibold text-muted">מקור הנתונים</div>
           {META.stationCount} תחנות · {META.streamCount} נחלים
           <br />
@@ -93,7 +93,7 @@ export default function AppShell({ children, canWriteAnswers = false }: { childr
                   <Link
                     href={href}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${active ? 'text-accent' : 'text-muted'}`}
+                    className={`flex flex-col items-center gap-0.5 py-2 text-xs font-semibold ${active ? 'text-accent' : 'text-muted'}`}
                   >
                     <Icon className="size-[22px]" aria-hidden strokeWidth={active ? 2.4 : 2} />
                     {label}
@@ -115,7 +115,7 @@ function Brand({ compact }: { compact?: boolean }) {
   return (
     <Link href="/" className={`flex items-center gap-2.5 ${compact ? '' : 'px-5 pt-5 pb-3'}`}>
       <Image src="/icons/icon-192.png" alt="" width={compact ? 34 : 40} height={compact ? 34 : 40} className="rounded-xl" priority />
-      <div className={`font-extrabold leading-tight tracking-tight ${compact ? 'text-lg' : 'text-xl'}`}>NahalWatch</div>
+      <div className="text-base font-extrabold leading-tight tracking-tight">NahalWatch</div>
     </Link>
   );
 }

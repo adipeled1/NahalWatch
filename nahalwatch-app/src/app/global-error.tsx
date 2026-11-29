@@ -11,7 +11,7 @@ export default function GlobalError({ error, unstable_retry }: { error: Error & 
       <body className="grid min-h-dvh place-items-center bg-bg p-6 font-sans text-fg">
         <title>NahalWatch — שגיאה</title>
         <div role="alert" className="flex max-w-md flex-col items-center gap-3 text-center">
-          <h1 className="text-xl font-extrabold">NahalWatch לא נטען כראוי</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight">NahalWatch לא נטען כראוי</h1>
           <p className="text-sm text-muted">אירעה שגיאה בטעינת האתר. נסו שוב בעוד רגע.</p>
           {error.digest && <p className="text-xs text-faint" dir="ltr">ref: {error.digest}</p>}
           <button
