@@ -29,14 +29,21 @@ export default function ModelsLab() {
   const param = useSearchParams().get('station');
   const linked = param && STATION_BY_ID[param] ? param : null;
   const [id, setId] = useState(linked ?? (STATION_BY_ID[DEFAULT_ID] ? DEFAULT_ID : CANDIDATES[0].id));
-  // A new ?station= while the lab is already open (back/forward) switches to that station.
+  // A station that came in by link but isn't in the list stays in the dropdown for this visit,
+  // so the dropdown always shows the station the charts are drawn for.
+  const [extraId, setExtraId] = useState(linked);
+  // A new ?station= while the lab is already open (back/forward, or the Models tab after a link)
+  // switches to that station.
   const [seenLink, setSeenLink] = useState(linked);
   if (linked !== seenLink) {
     setSeenLink(linked);
-    if (linked) setId(linked);
+    if (linked) {
+      setId(linked);
+      setExtraId(linked);
+    }
   }
   const station = STATION_BY_ID[id];
-  const options = linked && !CANDIDATES.some((s) => s.id === linked) ? [STATION_BY_ID[linked], ...CANDIDATES] : CANDIDATES;
+  const options = extraId && !CANDIDATES.some((s) => s.id === extraId) ? [STATION_BY_ID[extraId], ...CANDIDATES] : CANDIDATES;
   // K defaults to this month's median: wait for the browser's clock (the page is pre-rendered).
   const now = useNow();
 
