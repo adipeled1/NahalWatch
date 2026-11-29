@@ -7,7 +7,6 @@
 import Link from 'next/link';
 import { ArrowRight, FlaskConical, Gauge, Info, LineChart as LineIcon, MapPin, Navigation } from 'lucide-react';
 import { GROUP_LABEL, PARAMS, paramInfo, type ParamGroup } from '@/lib/params';
-import { hasModelHistory } from '@/lib/models';
 import { assess, exceedances, fmt, type Assessment } from '@/lib/quality';
 import type { SafeCandidate } from '@/lib/alternatives';
 import type { Station } from '@/lib/types';
@@ -72,7 +71,7 @@ export default function StationDetail({ station, candidates }: { station: Statio
           station={{ latest: station.latest, fcoliMonthly: station.fcoliMonthly }}
           status={a.status}
           candidates={candidates}
-          modelsHref={hasModelHistory(station) ? `/models?station=${station.id}` : '/models'}
+          modelsHref={`/models?station=${station.id}`}
         />
       </div>
 

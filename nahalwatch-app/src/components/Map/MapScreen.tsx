@@ -2,8 +2,8 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Check, ChevronDown, Crosshair, History, Home, Layers, Search, X } from 'lucide-react';
-import { HOME_VIEW, REGION_BOUNDS, REGION_LABEL, distanceKm } from '@/lib/geo';
+import { Check, ChevronDown, Crosshair, History, Layers, Search, X } from 'lucide-react';
+import { REGION_BOUNDS, REGION_LABEL, distanceKm } from '@/lib/geo';
 import type { Status } from '@/lib/quality';
 import { STATUS_LABEL } from '@/lib/quality';
 import { countByStatus, rateAll } from '@/lib/stations';
@@ -45,7 +45,6 @@ export default function MapScreen() {
   const [locating, setLocating] = useState(false);
   const [layer, setLayer] = useState<'street' | 'satellite'>('street');
   const [legendOpen, setLegendOpen] = useState(false);
-  const [viewMenuOpen, setViewMenuOpen] = useState(false);
 
   const visible = useMemo(
     () => rated.filter((r) =>
@@ -206,33 +205,13 @@ export default function MapScreen() {
         )}
       </div>
 
-      {/* ── Map buttons: "my location" up front; layer + home view behind one button ── */}
+      {/* ── Map buttons: street map ⇄ aerial photo, and "my location" ── */}
       <div className={`absolute bottom-4 left-3 z-[500] flex flex-col items-start gap-2 ${selected ? 'max-lg:hidden' : ''}`}>
-        {viewMenuOpen && (
-          <div className="flex flex-col rounded-xl border border-border bg-surface p-1 text-sm font-semibold shadow-pop">
-            <button
-              type="button"
-              onClick={() => { setLayer(layer === 'street' ? 'satellite' : 'street'); setViewMenuOpen(false); }}
-              className="flex items-center gap-2 rounded-lg px-3 py-2 text-start hover:bg-surface-hover"
-            >
-              <Layers className="size-4 text-muted" aria-hidden />
-              {layer === 'street' ? 'תצלום אוויר' : 'מפת רחובות'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setRegion('north');
-                setFlyTo({ kind: 'point', lat: HOME_VIEW.center[0], lng: HOME_VIEW.center[1], zoom: HOME_VIEW.zoom });
-                setViewMenuOpen(false);
-              }}
-              className="flex items-center gap-2 rounded-lg px-3 py-2 text-start hover:bg-surface-hover"
-            >
-              <Home className="size-4 text-muted" aria-hidden />
-              מקורות הירדן
-            </button>
-          </div>
-        )}
-        <MapButton label="תצוגת המפה" onClick={() => setViewMenuOpen(!viewMenuOpen)} expanded={viewMenuOpen}>
+        <MapButton
+          label={layer === 'street' ? 'מעבר לתצלום אוויר' : 'מעבר למפת רחובות'}
+          onClick={() => setLayer(layer === 'street' ? 'satellite' : 'street')}
+          pressed={layer === 'satellite'}
+        >
           <Layers className="size-5" />
         </MapButton>
         <MapButton label="מיקום שלי — התחנה הקרובה" onClick={locate} busy={locating}><Crosshair className="size-5" /></MapButton>
@@ -249,13 +228,13 @@ export default function MapScreen() {
   );
 }
 
-function MapButton({ children, label, onClick, busy, expanded }: { children: React.ReactNode; label: string; onClick: () => void; busy?: boolean; expanded?: boolean }) {
+function MapButton({ children, label, onClick, busy, pressed }: { children: React.ReactNode; label: string; onClick: () => void; busy?: boolean; pressed?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
-      aria-expanded={expanded}
+      aria-pressed={pressed}
       title={label}
       className={`grid size-11 place-items-center rounded-full border border-border bg-surface text-fg shadow-pop hover:bg-surface-hover ${busy ? 'animate-pulse text-accent' : ''}`}
     >

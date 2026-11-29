@@ -47,7 +47,7 @@ export function ForecastAndAlternative({
   station: Pick<Station, 'latest' | 'fcoliMonthly'>;
   status: Status;
   candidates: SafeCandidate[];
-  /** The Models lab, opened on this station when it has enough history. */
+  /** The Models lab, opened on this station. */
   modelsHref: string;
 }) {
   const now = useNow();

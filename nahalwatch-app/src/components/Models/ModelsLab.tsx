@@ -24,11 +24,19 @@ const CANDIDATES = STATIONS
   .sort((a, b) => b.lat - a.lat);
 
 export default function ModelsLab() {
-  // ?station=<id> (the link from a station page's forecast) opens the lab on that station.
-  const linked = useSearchParams().get('station');
-  const [id, setId] = useState(() =>
-    linked && CANDIDATES.some((s) => s.id === linked) ? linked : STATION_BY_ID[DEFAULT_ID] ? DEFAULT_ID : CANDIDATES[0].id);
+  // ?station=<id> (the link from a station page's forecast) opens the lab on that station, any
+  // station: one with a short bacteria history joins the list, with a note that the model is weaker.
+  const param = useSearchParams().get('station');
+  const linked = param && STATION_BY_ID[param] ? param : null;
+  const [id, setId] = useState(linked ?? (STATION_BY_ID[DEFAULT_ID] ? DEFAULT_ID : CANDIDATES[0].id));
+  // A new ?station= while the lab is already open (back/forward) switches to that station.
+  const [seenLink, setSeenLink] = useState(linked);
+  if (linked !== seenLink) {
+    setSeenLink(linked);
+    if (linked) setId(linked);
+  }
   const station = STATION_BY_ID[id];
+  const options = linked && !CANDIDATES.some((s) => s.id === linked) ? [STATION_BY_ID[linked], ...CANDIDATES] : CANDIDATES;
   // K defaults to this month's median: wait for the browser's clock (the page is pre-rendered).
   const now = useNow();
 
@@ -45,10 +53,16 @@ export default function ModelsLab() {
             onChange={(e) => setId(e.target.value)}
             className="h-10 max-w-[320px] rounded-xl border border-border bg-surface px-3 text-sm text-fg"
           >
-            {CANDIDATES.map((s) => <option key={s.id} value={s.id}>{s.stream} · {s.name}</option>)}
+            {options.map((s) => <option key={s.id} value={s.id}>{s.stream} · {s.name}</option>)}
           </select>
         </label>
       </PageHeader>
+
+      {!hasModelHistory(station) && (
+        <p className="rounded-xl border border-border bg-surface-2 px-4 py-3 text-sm text-muted">
+          לתחנה הזו יש מעט מדידות חיידקים לאורך השנים, ולכן המודלים כאן פחות אמינים מאשר בתחנות האחרות ברשימה.
+        </p>
+      )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {now ? (

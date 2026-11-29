@@ -104,6 +104,8 @@ describe('BM25 search over the papers', () => {
   it('cites journal pages (Kistemann is printed as pp. 2188–2197)', () => {
     const hit = search(index, 'Wahnbach Nauholzbach Kall').hits.find((h) => h.paper.id === 'kistemann2002');
     expect(hit?.page).toBe(hit!.pdfPage + 2187);
+    // …but the link opens the PDF page, not the journal page.
+    expect(hit!.href.endsWith(`#page=${hit!.pdfPage}`)).toBe(true);
   });
 
   it('returns nothing for a question with no known terms', () => {

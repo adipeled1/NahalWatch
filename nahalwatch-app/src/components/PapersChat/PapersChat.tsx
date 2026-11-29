@@ -381,7 +381,9 @@ function QuoteCard({ anchor, hit, n, terms }: { anchor: string; hit: SearchHit; 
         <span className="min-w-0 flex-1 truncate text-sm font-bold text-fg">
           <bdi dir="ltr">{paper.short} ({paper.year})</bdi>
         </span>
-        <span className="shrink-0 text-xs text-muted">עמ׳ <span className="num">{hit.page}</span></span>
+        {/* The PDF page, i.e. the page the link opens. Some papers print journal page numbers
+            (Kistemann et al.: 2188–2197); that number is in the in-text citation under "ציטוט APA". */}
+        <span className="shrink-0 text-xs text-muted">עמ׳ <span className="num">{hit.pdfPage}</span></span>
       </header>
 
       <blockquote dir="ltr" lang="en" className="px-3.5 py-3 text-left">
@@ -395,7 +397,7 @@ function QuoteCard({ anchor, hit, n, terms }: { anchor: string; hit: SearchHit; 
       <div className="flex items-center justify-between gap-2 border-t border-border bg-surface-2 px-3 py-1.5 text-xs">
         <a href={hit.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 py-1 font-semibold text-water hover:underline">
           <FileText className="size-3.5" aria-hidden />
-          פתיחת ה-PDF בעמוד <span className="num">{hit.page}</span>
+          פתיחת ה-PDF בעמוד <span className="num">{hit.pdfPage}</span>
         </a>
         <button type="button" onClick={() => setShowApa((v) => !v)} aria-expanded={showApa} className="inline-flex items-center gap-1 py-1 font-semibold text-muted hover:text-fg">
           ציטוט APA
@@ -404,6 +406,7 @@ function QuoteCard({ anchor, hit, n, terms }: { anchor: string; hit: SearchHit; 
       </div>
       {showApa && (
         <p dir="ltr" className="border-t border-border bg-surface-2 px-3.5 py-2.5 text-left text-xs leading-relaxed text-muted">
+          <span className="mb-1 block text-fg">({paper.short}, {paper.year}, p. {hit.page})</span>
           {paper.apa}{' '}
           <a href={`https://doi.org/${paper.doi}`} target="_blank" rel="noopener noreferrer" className="break-all text-water hover:underline">
             https://doi.org/{paper.doi}
