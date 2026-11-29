@@ -21,7 +21,7 @@ Every warning names the parameter, the measured value and the official limit it 
 ![Recharts](https://img.shields.io/badge/Recharts-3-22B5BF?style=flat-square)
 ![PWA](https://img.shields.io/badge/PWA-installable_·_offline-5A0FC8?style=flat-square&logo=pwa&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-optional_RAG-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-53_tests-6E9F18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-57_tests-6E9F18?style=flat-square&logo=vitest&logoColor=white)
 
 [**Run it**](#-getting-started) &nbsp;·&nbsp;
 [**Traffic-light rules**](#-how-the-traffic-light-works) &nbsp;·&nbsp;
