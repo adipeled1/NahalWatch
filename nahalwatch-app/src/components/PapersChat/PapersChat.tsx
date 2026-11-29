@@ -52,7 +52,8 @@ function loadIndex() {
   return indexPromise;
 }
 
-export default function PapersChat({ canWriteAnswers = false }: { canWriteAnswers?: boolean }) {
+/** `raised`: on the map, sit higher so the button clears the map's OpenStreetMap credit line. */
+export default function PapersChat({ canWriteAnswers = false, raised = false }: { canWriteAnswers?: boolean; raised?: boolean }) {
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState<PapersIndex | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -133,7 +134,7 @@ export default function PapersChat({ canWriteAnswers = false }: { canWriteAnswer
         aria-label={open ? 'סגירת השאלות למאמרים' : 'שאלו את המאמרים'}
         aria-expanded={open}
         title="שאלו את המאמרים"
-        className={`fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-[550] flex h-14 min-w-14 items-center justify-center gap-2 rounded-full bg-linear-to-tr from-accent to-water px-4 text-accent-fg shadow-pop transition-transform hover:scale-105 lg:right-[17rem] lg:bottom-8 lg:px-5 ${open ? 'max-lg:hidden' : ''}`}
+        className={`fixed right-4 ${raised ? 'bottom-[calc(env(safe-area-inset-bottom)+6.5rem)]' : 'bottom-[calc(env(safe-area-inset-bottom)+4.75rem)]'} z-[550] flex h-14 min-w-14 items-center justify-center gap-2 rounded-full bg-linear-to-tr from-accent to-water px-4 text-accent-fg shadow-pop transition-transform hover:scale-105 lg:right-[17rem] lg:bottom-8 lg:px-5 ${open ? 'max-lg:hidden' : ''}`}
       >
         {open ? <X className="size-6" aria-hidden /> : <BookOpenText className="size-6" aria-hidden />}
         <span className="hidden text-sm font-bold lg:inline">{open ? 'סגירה' : 'שאלו את המאמרים'}</span>

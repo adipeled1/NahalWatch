@@ -21,7 +21,7 @@ Every warning names the parameter, the measured value and the official limit it 
 ![Recharts](https://img.shields.io/badge/Recharts-3-22B5BF?style=flat-square)
 ![PWA](https://img.shields.io/badge/PWA-installable_·_offline-5A0FC8?style=flat-square&logo=pwa&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-optional_RAG-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-52_tests-6E9F18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-53_tests-6E9F18?style=flat-square&logo=vitest&logoColor=white)
 
 [**Run it**](#-getting-started) &nbsp;·&nbsp;
 [**Traffic-light rules**](#-how-the-traffic-light-works) &nbsp;·&nbsp;
@@ -80,7 +80,7 @@ warning spells out which parameter crossed which limit, for example
 - **📍 Station Pages** — The latest values, a history chart with the limits drawn in, a full lab table, official ITM / GPS coordinates where available, and navigation with Waze.
 - **📈 Ecological Models** — A 3-day bacteria forecast (logistic growth), a Lotka–Volterra bacteria/grazer simulator, monthly seasonality, and a "model vs. field" backtest.
 - **🔎 Ask the Papers (RAG)** — A chat that answers research questions from five open-access papers. Search runs in the browser (BM25, Hebrew or English) and always shows the exact quotes with page, PDF link and APA citation. If the server has a Gemini key, it also writes a short answer from those quotes only; without a key it shows the quotes alone.
-- **📰 Updates Feed** — The latest samples from all stations as a news feed, with a regional status ring.
+- **📰 Streams & Recent Samples** — Every station grouped by stream, or as a feed of the latest samples (newest first), with one region choice shared with the map.
 - **📱 Installable & Offline** — "Add to Home Screen" on iPhone and Android, full-screen, and keeps working with weak reception.
 
 ---
@@ -204,9 +204,9 @@ NahalWatch/
     │   ├── papers/                  — the five research papers (PDF) for "Ask the papers"
     │   └── sw.js                    — service worker (offline)
     └── src/
-        ├── app/                     — pages: map, updates, streams, station, models, about; api/ask (RAG);
+        ├── app/                     — pages: map, streams (+ recent samples), station, models, about; api/ask (RAG);
         │                              error / not-found pages, sitemap.xml, robots.txt
-        ├── components/              — Map, Station, Updates, Streams, Models, PapersChat, Shell, ui
+        ├── components/              — Map, Station, Streams, Models, PapersChat, Shell, ui
         ├── hooks/                   — client-only React hooks: today's date, station history, theme
         └── lib/                     — traffic-light rules, ecological models, data modules, RAG search
                                        (no React here, so server components can import it)

@@ -69,6 +69,9 @@ export const RULES: Rule[] = [
 
 export interface Finding {
   key: string;
+  /** Hebrew name only, e.g. "קוליפורמים צואתיים" (for short lists). */
+  name: string;
+  /** Hebrew name with the English one, e.g. "קוליפורמים צואתיים (Fecal coliforms)". */
   label: string;
   value: number;
   unit: string;
@@ -80,6 +83,8 @@ export interface Finding {
   valueText: string;
   /** e.g. "מעל הסף של 400 (משרד הבריאות)" */
   verdict: string;
+  /** The crossed limit in a few words, no source, e.g. "סף 400" · "מינימום 3" · "טווח 7–8.5". */
+  limitText: string;
   /** Human sentence, e.g. "קוליפורמים צואתיים: 2,400 cfu/100ml — מעל הסף של 400 (משרד הבריאות)" */
   message: string;
 }
@@ -107,27 +112,32 @@ function evaluate(rule: Rule, value: number, qualifier?: string): Finding {
   let severity: Severity = 'ok';
   let limit: number | null = rule.dangerAbove ?? rule.cautionAbove ?? rule.dangerBelow ?? null;
   let verdict = 'בתקן';
+  let limitText = '';
 
   if (rule.dangerAbove != null && value > rule.dangerAbove && !below) {
     severity = 'danger';
     limit = rule.dangerAbove;
     verdict = `מעל הסף של ${fmt(rule.dangerAbove)} (${src}${rule.source === 'inbar' ? ', ערך מרבי' : ''})`;
+    limitText = `סף ${fmt(rule.dangerAbove)}`;
   } else if (rule.cautionAbove != null && value > rule.cautionAbove && !below) {
     severity = 'caution';
     limit = rule.cautionAbove;
     verdict = `מעל ${fmt(rule.cautionAbove)} (${src}${rule.source === 'inbar' ? ', ממוצע חודשי' : ''})`;
+    limitText = `סף ${fmt(rule.cautionAbove)}`;
   } else if (rule.dangerBelow != null && value < rule.dangerBelow) {
     severity = 'danger';
     limit = rule.dangerBelow;
     verdict = `מתחת למינימום של ${fmt(rule.dangerBelow)} (${src})`;
+    limitText = `מינימום ${fmt(rule.dangerBelow)}`;
   } else if (rule.range && (value < rule.range[0] || value > rule.range[1])) {
     severity = 'danger';
     limit = value < rule.range[0] ? rule.range[0] : rule.range[1];
     verdict = `מחוץ לטווח ${fmt(rule.range[0])}–${fmt(rule.range[1])} (${src})`;
+    limitText = `טווח ${fmt(rule.range[0])}–${fmt(rule.range[1])}`;
   }
   const valueText = `${qualifier ?? ''}${fmt(value)}${unit}`;
   return {
-    key: rule.key, label, value, unit: info.unit, severity, source: rule.source, limit, valueText, verdict,
+    key: rule.key, name: info.he, label, value, unit: info.unit, severity, source: rule.source, limit, valueText, verdict, limitText,
     message: `${label}: ${valueText} — ${verdict}`,
   };
 }

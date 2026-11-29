@@ -1,10 +1,11 @@
 'use client';
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Bug, CalendarRange, GitCompareArrows, Sprout } from 'lucide-react';
 import { STATIONS, STATION_BY_ID } from '@/lib/stationIndex';
 import { useSeries } from '@/hooks/useSeries';
-import { backtestSeasonal, logisticSeries, lotkaVolterra, seasonalK } from '@/lib/models';
+import { backtestSeasonal, hasModelHistory, logisticSeries, lotkaVolterra, seasonalK } from '@/lib/models';
 import { FCOLI_RULE, fmt, severityOf } from '@/lib/quality';
 import { useNow } from '@/hooks/useNow';
 import { Card, CardHeader, PageHeader, Stat } from '@/components/ui/Card';
@@ -19,11 +20,14 @@ const DEFAULT_ID = 's734'; // Hermon @ Kfar Szold bridge — longest record near
 
 // Stations with enough bacteria history to model.
 const CANDIDATES = STATIONS
-  .filter((s) => s.fcoliMonthly && s.fcoliMonthly.filter((x) => x != null).length >= 8 && s.sampleCount >= 20)
+  .filter(hasModelHistory)
   .sort((a, b) => b.lat - a.lat);
 
 export default function ModelsLab() {
-  const [id, setId] = useState(STATION_BY_ID[DEFAULT_ID] ? DEFAULT_ID : CANDIDATES[0].id);
+  // ?station=<id> (the link from a station page's forecast) opens the lab on that station.
+  const linked = useSearchParams().get('station');
+  const [id, setId] = useState(() =>
+    linked && CANDIDATES.some((s) => s.id === linked) ? linked : STATION_BY_ID[DEFAULT_ID] ? DEFAULT_ID : CANDIDATES[0].id);
   const station = STATION_BY_ID[id];
   // K defaults to this month's median: wait for the browser's clock (the page is pre-rendered).
   const now = useNow();

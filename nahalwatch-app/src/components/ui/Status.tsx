@@ -31,13 +31,35 @@ export function StatusDot({ status }: { status: Status }) {
 }
 
 /**
- * The red/yellow "why" list: one line per exceeded parameter, e.g.
- * "קוליפורמים צואתיים (Fecal coliforms): 2,400 cfu/100ml — מעל הסף של 1,000".
+ * The red/yellow "why" list: one line per exceeded parameter.
+ * - full (station page): tinted rows with the English name and the official source, e.g.
+ *   "קוליפורמים צואתיים (Fecal coliforms): 2,400 cfu/100ml — מעל הסף של 400 (משרד הבריאות)".
+ * - plain (map card, lists): plain text with a colored icon, Hebrew name and the limit only, e.g.
+ *   "קוליפורמים צואתיים 2,400 cfu/100ml · סף 400". Every parameter is still listed.
  */
-export function FindingList({ findings, compact }: { findings: Finding[]; compact?: boolean }) {
+export function FindingList({ findings, variant = 'full' }: { findings: Finding[]; variant?: 'full' | 'plain' }) {
   if (!findings.length) return null;
+  if (variant === 'plain') {
+    return (
+      <ul className="flex flex-col gap-1">
+        {findings.map((f) => {
+          const danger = f.severity === 'danger';
+          const Icon = danger ? OctagonAlert : AlertTriangle;
+          return (
+            <li key={f.key} className="flex items-start gap-2 text-sm">
+              <Icon className={`mt-0.5 size-4 shrink-0 ${danger ? 'text-danger' : 'text-caution'}`} aria-label={danger ? 'מעל הערך המרבי' : 'מעל היעד'} />
+              <span>
+                {f.name} <bdi dir="ltr" className="num font-bold whitespace-nowrap">{f.valueText}</bdi>
+                <span className="text-muted"> · {f.limitText}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
   return (
-    <ul className={`flex flex-col ${compact ? 'gap-1' : 'gap-1.5'}`}>
+    <ul className="flex flex-col gap-1.5">
       {findings.map((f) => {
         const danger = f.severity === 'danger';
         const Icon = danger ? OctagonAlert : AlertTriangle;
@@ -50,7 +72,7 @@ export function FindingList({ findings, compact }: { findings: Finding[]; compac
           >
             <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
-              {f.label}: <bdi dir="ltr" className="num font-extrabold whitespace-nowrap">{f.valueText}</bdi> — {f.verdict}
+              {f.label}: <bdi dir="ltr" className="num font-bold whitespace-nowrap">{f.valueText}</bdi> — {f.verdict}
             </span>
           </li>
         );

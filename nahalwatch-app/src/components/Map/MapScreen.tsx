@@ -1,13 +1,13 @@
 'use client';
 import dynamic from 'next/dynamic';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Crosshair, History, Home, Layers, Search, X } from 'lucide-react';
+import { Check, ChevronDown, Crosshair, History, Home, Layers, Search, X } from 'lucide-react';
 import { HOME_VIEW, REGION_BOUNDS, REGION_LABEL, distanceKm } from '@/lib/geo';
 import type { Status } from '@/lib/quality';
 import { STATUS_LABEL } from '@/lib/quality';
 import { countByStatus, rateAll } from '@/lib/stations';
-import type { Region } from '@/lib/types';
+import { REGION_CHOICES, setRegion, storedRegion, useRegion, type RegionChoice } from '@/hooks/useRegion';
 import { Chip } from '@/components/ui/Card';
 import StationSummary from '@/components/Station/StationSummary';
 import type { FlyTarget } from './StreamMap';
@@ -26,17 +26,26 @@ export default function MapScreen() {
   const linkedId = useSearchParams().get('station');
   const linked = rated.find((r) => r.station.id === linkedId) ?? null;
 
-  const [region, setRegion] = useState<Region | 'all'>(linked?.station.region ?? 'north');
+  // The region is shared with the streams tab (useRegion). A deep link switches it to the station's region.
+  const [region] = useRegion();
+  const linkedRegion = linked?.station.region;
+  useEffect(() => { if (linkedRegion) setRegion(linkedRegion); }, [linkedRegion]);
   const [statuses, setStatuses] = useState<Set<Status>>(new Set(STATUS_ORDER));
   const [showOld, setShowOld] = useState(linked?.old ?? false);
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(linked?.station.id ?? null);
-  const [flyTo, setFlyTo] = useState<FlyTarget | null>(
-    linked ? { kind: 'point', lat: linked.station.lat, lng: linked.station.lng, zoom: 12 } : null,
-  );
+  // The map opens on the Jordan sources; if another region was chosen earlier, it opens there instead.
+  // (This component only renders in the browser: useSearchParams makes it skip static rendering.)
+  const [flyTo, setFlyTo] = useState<FlyTarget | null>(() => {
+    if (linked) return { kind: 'point', lat: linked.station.lat, lng: linked.station.lng, zoom: 12 };
+    const saved = storedRegion();
+    return saved === 'north' ? null : { kind: 'bounds', bounds: REGION_BOUNDS[saved] };
+  });
   const [userPos, setUserPos] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [layer, setLayer] = useState<'street' | 'satellite'>('street');
+  const [legendOpen, setLegendOpen] = useState(false);
+  const [viewMenuOpen, setViewMenuOpen] = useState(false);
 
   const visible = useMemo(
     () => rated.filter((r) =>
@@ -63,7 +72,7 @@ export default function MapScreen() {
     setQuery('');
   };
 
-  const chooseRegion = (r: Region | 'all') => {
+  const chooseRegion = (r: RegionChoice) => {
     setRegion(r);
     setFlyTo({ kind: 'bounds', bounds: REGION_BOUNDS[r] });
   };
@@ -141,47 +150,92 @@ export default function MapScreen() {
         </div>
 
         <div className="scrollbar-none pointer-events-auto -mx-3 flex gap-2 overflow-x-auto px-3 pb-1">
-          {(['north', 'center', 'south', 'all'] as const).map((r) => (
+          {REGION_CHOICES.map((r) => (
             <Chip key={r} active={region === r} onClick={() => chooseRegion(r)}>{REGION_LABEL[r]}</Chip>
           ))}
-          <Chip active={showOld} onClick={() => setShowOld(!showOld)} title="תחנות שלא נדגמו מעל 3 שנים">
-            <History className="size-4" aria-hidden /> ישנות
-          </Chip>
         </div>
       </div>
 
-      {/* ── Legend / status filter ── */}
-      <div className={`absolute left-3 z-[500] rounded-xl border border-border bg-surface/95 p-1.5 shadow-pop backdrop-blur ${selected ? 'hidden lg:block' : ''} top-[118px]`}>
-        <ul className="flex flex-col">
-          {STATUS_ORDER.map((s) => (
-            <li key={s}>
-              <button
-                type="button"
-                onClick={() => toggleStatus(s)}
-                aria-pressed={statuses.has(s)}
-                className={`flex w-full items-center gap-2 rounded-lg px-2 py-1 text-xs font-semibold ${statuses.has(s) ? '' : 'opacity-40'}`}
-              >
-                <span className={`size-3 rounded-full ${LEGEND_DOT[s]}`} aria-hidden />
-                <span className="flex-1 text-start">{STATUS_LABEL[s]}</span>
-                <span className="num text-muted">{counts[s]}</span>
-              </button>
-            </li>
+      {/* ── Legend / filter: one-line count pill, opens into the status filter + old stations ── */}
+      {/* items-end: in RTL that's the left edge, so the pill keeps its width when the panel opens */}
+      <div className={`absolute top-[112px] left-3 z-[500] flex-col items-end ${selected ? 'hidden lg:flex' : 'flex'}`}>
+        <button
+          type="button"
+          onClick={() => setLegendOpen(!legendOpen)}
+          aria-expanded={legendOpen}
+          aria-label={`מקרא וסינון: ${STATUS_ORDER.map((s) => `${counts[s]} ${STATUS_LABEL[s]}`).join(', ')}`}
+          className="flex h-9 items-center gap-2.5 rounded-full border border-border bg-surface/95 px-3 text-xs font-semibold shadow-pop backdrop-blur"
+        >
+          {STATUS_ORDER.filter((s) => s !== 'unknown' || counts.unknown > 0).map((s) => (
+            <span key={s} className="inline-flex items-center gap-1" aria-hidden>
+              <span className={`size-2.5 rounded-full ${LEGEND_DOT[s]} ${statuses.has(s) ? '' : 'opacity-30'}`} />
+              <span className="num">{counts[s]}</span>
+            </span>
           ))}
-        </ul>
+          <ChevronDown className={`size-3.5 text-muted transition-transform ${legendOpen ? 'rotate-180' : ''}`} aria-hidden />
+        </button>
+        {legendOpen && (
+          <div className="mt-1.5 w-48 rounded-xl border border-border bg-surface/95 p-1.5 shadow-pop backdrop-blur">
+            <ul className="flex flex-col">
+              {STATUS_ORDER.map((s) => (
+                <li key={s}>
+                  <button
+                    type="button"
+                    onClick={() => toggleStatus(s)}
+                    aria-pressed={statuses.has(s)}
+                    className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-semibold ${statuses.has(s) ? '' : 'opacity-40'}`}
+                  >
+                    <span className={`size-3 rounded-full ${LEGEND_DOT[s]}`} aria-hidden />
+                    <span className="flex-1 text-start">{STATUS_LABEL[s]}</span>
+                    <span className="num text-muted">{counts[s]}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              onClick={() => setShowOld(!showOld)}
+              aria-pressed={showOld}
+              className="mt-1 flex w-full items-center gap-2 rounded-lg border-t border-border px-2 pt-2 pb-1.5 text-xs font-semibold"
+            >
+              <History className="size-3.5 text-muted" aria-hidden />
+              <span className="flex-1 text-start">תחנות ישנות (3+ שנים)</span>
+              {showOld && <Check className="size-3.5 text-accent" aria-hidden />}
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* ── Map buttons ── */}
-      <div className={`absolute bottom-4 left-3 z-[500] flex flex-col gap-2 ${selected ? 'max-lg:hidden' : ''}`}>
-        <MapButton label={layer === 'street' ? 'תצלום אוויר' : 'מפת רחובות'} onClick={() => setLayer(layer === 'street' ? 'satellite' : 'street')}>
+      {/* ── Map buttons: "my location" up front; layer + home view behind one button ── */}
+      <div className={`absolute bottom-4 left-3 z-[500] flex flex-col items-start gap-2 ${selected ? 'max-lg:hidden' : ''}`}>
+        {viewMenuOpen && (
+          <div className="flex flex-col rounded-xl border border-border bg-surface p-1 text-sm font-semibold shadow-pop">
+            <button
+              type="button"
+              onClick={() => { setLayer(layer === 'street' ? 'satellite' : 'street'); setViewMenuOpen(false); }}
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-start hover:bg-surface-hover"
+            >
+              <Layers className="size-4 text-muted" aria-hidden />
+              {layer === 'street' ? 'תצלום אוויר' : 'מפת רחובות'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setRegion('north');
+                setFlyTo({ kind: 'point', lat: HOME_VIEW.center[0], lng: HOME_VIEW.center[1], zoom: HOME_VIEW.zoom });
+                setViewMenuOpen(false);
+              }}
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-start hover:bg-surface-hover"
+            >
+              <Home className="size-4 text-muted" aria-hidden />
+              מקורות הירדן
+            </button>
+          </div>
+        )}
+        <MapButton label="תצוגת המפה" onClick={() => setViewMenuOpen(!viewMenuOpen)} expanded={viewMenuOpen}>
           <Layers className="size-5" />
         </MapButton>
         <MapButton label="מיקום שלי — התחנה הקרובה" onClick={locate} busy={locating}><Crosshair className="size-5" /></MapButton>
-        <MapButton
-          label="חזרה למפגש מקורות הירדן"
-          onClick={() => { setRegion('north'); setFlyTo({ kind: 'point', lat: HOME_VIEW.center[0], lng: HOME_VIEW.center[1], zoom: HOME_VIEW.zoom }); }}
-        >
-          <Home className="size-5" />
-        </MapButton>
       </div>
 
       {/* ── Selected station: bottom sheet (mobile) / floating card (desktop) ── */}
@@ -195,12 +249,13 @@ export default function MapScreen() {
   );
 }
 
-function MapButton({ children, label, onClick, busy }: { children: React.ReactNode; label: string; onClick: () => void; busy?: boolean }) {
+function MapButton({ children, label, onClick, busy, expanded }: { children: React.ReactNode; label: string; onClick: () => void; busy?: boolean; expanded?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
+      aria-expanded={expanded}
       title={label}
       className={`grid size-11 place-items-center rounded-full border border-border bg-surface text-fg shadow-pop hover:bg-surface-hover ${busy ? 'animate-pulse text-accent' : ''}`}
     >

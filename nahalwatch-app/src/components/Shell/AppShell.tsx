@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bell, FlaskConical, Info, Map as MapIcon, Moon, Sun, Waves } from 'lucide-react';
+import { FlaskConical, Info, Map as MapIcon, Moon, Sun, Waves } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { META } from '@/lib/meta';
 import { useTheme } from '@/hooks/useTheme';
@@ -10,7 +10,6 @@ import PapersChat from '@/components/PapersChat/PapersChat';
 
 const NAV = [
   { href: '/', label: 'מפה', Icon: MapIcon },
-  { href: '/updates', label: 'עדכונים', Icon: Bell },
   { href: '/streams', label: 'נחלים', Icon: Waves },
   { href: '/models', label: 'מודלים', Icon: FlaskConical },
   { href: '/about', label: 'מידע', Icon: Info },
@@ -77,7 +76,7 @@ export default function AppShell({ children, canWriteAnswers = false }: { childr
           </button>
         </header>
 
-        <main className={isMap ? 'relative flex-1' : 'mx-auto w-full max-w-5xl flex-1 px-4 pt-5 pb-28 lg:px-8 lg:pb-10'}>
+        <main className={isMap ? 'relative flex-1' : 'mx-auto w-full max-w-5xl flex-1 px-4 pt-5 pb-44 lg:px-8 lg:pb-28'}>
           {children}
         </main>
 
@@ -86,7 +85,7 @@ export default function AppShell({ children, canWriteAnswers = false }: { childr
           className="safe-bottom fixed inset-x-0 bottom-0 z-[1000] border-t border-border bg-surface/95 backdrop-blur-md lg:hidden"
           aria-label="ניווט ראשי"
         >
-          <ul className="grid grid-cols-5">
+          <ul className="grid grid-cols-4">
             {NAV.map(({ href, label, Icon }) => {
               const active = isActive(path, href);
               return (
@@ -107,7 +106,7 @@ export default function AppShell({ children, canWriteAnswers = false }: { childr
       </div>
 
       {/* "Ask the papers": floating button + chat panel, on every page */}
-      <PapersChat canWriteAnswers={canWriteAnswers} />
+      <PapersChat canWriteAnswers={canWriteAnswers} raised={isMap} />
     </div>
   );
 }

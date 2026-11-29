@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 export function Card({ children, className = '', as: As = 'section' }: { children: ReactNode; className?: string; as?: 'section' | 'div' | 'article' }) {
@@ -54,8 +55,21 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
   return (
     <div className="rounded-xl border border-border bg-surface-2 px-3 py-2.5">
       <div className="text-xs text-muted">{label}</div>
-      <div className={`mt-0.5 text-xl font-extrabold ${color}`}>{value}</div>
+      <div className={`mt-0.5 text-xl font-bold ${color}`}>{value}</div>
       {hint && <div className="mt-0.5 text-[11px] text-faint">{hint}</div>}
     </div>
+  );
+}
+
+/** A section that starts closed (native <details>: works without JS, in server components). */
+export function Disclosure({ summary, children, className = '' }: { summary: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <details className={`group ${className}`}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg text-sm font-semibold text-muted hover:text-fg [&::-webkit-details-marker]:hidden">
+        {summary}
+        <ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="mt-3">{children}</div>
+    </details>
   );
 }

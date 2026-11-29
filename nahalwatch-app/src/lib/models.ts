@@ -16,6 +16,10 @@ import { severityOf } from './quality';
 import { DAY_MS as DAY, dayValue, israelDay } from './time';
 import type { Sample, Station } from './types';
 
+/** Enough bacteria history to model in the Models lab (≥ 8 months with data, ≥ 20 samples). */
+export const hasModelHistory = (s: Pick<Station, 'fcoliMonthly' | 'sampleCount'>) =>
+  Boolean(s.fcoliMonthly && s.fcoliMonthly.filter((x) => x != null).length >= 8 && s.sampleCount >= 20);
+
 export function logistic(t: number, n0: number, r: number, k: number): number {
   if (n0 <= 0) return 0;
   return k / (1 + ((k - n0) / n0) * Math.exp(-r * t));

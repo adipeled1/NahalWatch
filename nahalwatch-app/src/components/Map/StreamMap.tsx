@@ -2,7 +2,7 @@
 // Leaflet touches `window`, so this module is only ever loaded via next/dynamic({ ssr: false }).
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import { CONFLUENCE, HOME_VIEW } from '@/lib/geo';
 import type { Status } from '@/lib/quality';
@@ -15,15 +15,18 @@ export interface MapStation {
 }
 
 const GLYPH: Record<Status, string> = { safe: '✓', caution: '!', danger: '✕', unknown: '?' };
+/** Below this zoom (a whole region in view) pins shrink, so dozens of them don't wall off the map. */
+const SMALL_BELOW_ZOOM = 11;
 const iconCache = new Map<string, L.DivIcon>();
-function pinIcon(status: Status, stale: boolean, selected: boolean) {
-  const key = `${status}-${stale}-${selected}`;
+function pinIcon(status: Status, stale: boolean, selected: boolean, small: boolean) {
+  const key = `${status}-${stale}-${selected}-${small}`;
   if (!iconCache.has(key)) {
+    const size = small ? 18 : 26;
     iconCache.set(key, L.divIcon({
       className: '',
-      html: `<div class="nw-pin nw-pin--${status}${stale ? ' nw-pin--stale' : ''}${selected ? ' nw-pin--selected' : ''}">${GLYPH[status]}</div>`,
-      iconSize: [26, 26],
-      iconAnchor: [13, 13],
+      html: `<div class="nw-pin nw-pin--${status}${small ? ' nw-pin--small' : ''}${stale ? ' nw-pin--stale' : ''}${selected ? ' nw-pin--selected' : ''}">${GLYPH[status]}</div>`,
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size / 2],
     }));
   }
   return iconCache.get(key)!;
@@ -43,14 +46,14 @@ export type FlyTarget =
   | { kind: 'bounds'; bounds: [[number, number], [number, number]] }
   | { kind: 'point'; lat: number; lng: number; zoom?: number };
 
-function Controller({ target, onMapClick }: { target: FlyTarget | null; onMapClick: () => void }) {
+function Controller({ target, onMapClick, onZoom }: { target: FlyTarget | null; onMapClick: () => void; onZoom: (z: number) => void }) {
   const map = useMap();
   useEffect(() => {
     if (!target) return;
     if (target.kind === 'bounds') map.flyToBounds(target.bounds, { duration: 0.8, padding: [20, 20] });
     else map.flyTo([target.lat, target.lng], target.zoom ?? Math.max(map.getZoom(), 12), { duration: 0.8 });
   }, [map, target]);
-  useMapEvents({ click: onMapClick });
+  useMapEvents({ click: onMapClick, zoomend: () => onZoom(map.getZoom()) });
   return null;
 }
 
@@ -74,6 +77,8 @@ export default function StreamMap({
     const rank: Record<Status, number> = { unknown: 0, safe: 1, caution: 2, danger: 3 };
     return [...items].sort((a, b) => Number(!a.stale) - Number(!b.stale) || rank[a.status] - rank[b.status]);
   }, [items]);
+  const [zoom, setZoom] = useState(HOME_VIEW.zoom);
+  const small = zoom < SMALL_BELOW_ZOOM;
 
   return (
     <MapContainer
@@ -100,7 +105,7 @@ export default function StreamMap({
           maxNativeZoom={19}
         />
       )}
-      <Controller target={flyTo} onMapClick={() => onSelect(null)} />
+      <Controller target={flyTo} onMapClick={() => onSelect(null)} onZoom={setZoom} />
       <Marker position={[CONFLUENCE.lat, CONFLUENCE.lng]} icon={confluenceIcon} interactive={false} />
       {userPos && (
         <Marker
@@ -113,13 +118,13 @@ export default function StreamMap({
         <Marker
           key={station.id}
           position={[station.lat, station.lng]}
-          icon={pinIcon(status, stale, station.id === selectedId)}
+          icon={pinIcon(status, stale, station.id === selectedId, small && station.id !== selectedId)}
           zIndexOffset={station.id === selectedId ? 1000 : 0}
           eventHandlers={{ click: () => onSelect(station.id) }}
           keyboard
           title={`${station.stream} — ${station.name}`}
         >
-          <Tooltip direction="top" offset={[0, -14]} className="nw-tip">
+          <Tooltip direction="top" offset={[0, small ? -10 : -14]} className="nw-tip">
             {station.stream} · {station.name}
           </Tooltip>
         </Marker>

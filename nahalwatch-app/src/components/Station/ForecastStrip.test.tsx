@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { ForecastStrip } from './ForecastStrip';
+import { ForecastLine, ForecastStrip } from './ForecastStrip';
 
 afterEach(cleanup);
 
@@ -22,6 +22,15 @@ describe('ForecastStrip', () => {
     expect(screen.queryByText('תקין')).toBeNull();
     expect(screen.getAllByText('אזהרה')).toHaveLength(4);
     expect(screen.getByText(/רק דגימה חדשה יכולה לבטל אזהרה/)).toBeTruthy();
+  });
+
+  it('one-line version: the 3-day range, never better than the measured status', () => {
+    render(<ForecastLine forecast={forecast} status="danger" />);
+    expect(screen.getByText('110–140')).toBeTruthy();
+    expect(screen.getByText('אזהרה')).toBeTruthy();
+    cleanup();
+    render(<ForecastLine forecast={forecast} status="safe" />);
+    expect(screen.getByText('תקין')).toBeTruthy();
   });
 
   it('shows the modelled color when the measured status is green', () => {

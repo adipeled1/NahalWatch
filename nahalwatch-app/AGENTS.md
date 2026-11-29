@@ -25,7 +25,14 @@ Lotka–Volterra). Hebrew, RTL, mobile-first; installable to the home screen.
   data the Excel lacks (e.g. shade, parking, stroller access, drive times). If it's missing, leave it out.
 - There are no hiker field reports, favorites or accounts. These were dropped on purpose.
 - The station page is a single view (no simple/expert toggle): answer → forecast → latest values
-  → history chart → full table.
+  (full table folded inside) → history chart → technical details (folded). Formulas, station code and
+  coordinates stay folded so the page leads with the answer.
+- Mobile tabs: מפה · נחלים · מודלים · מידע. The old updates feed is the "recent samples" view of the
+  streams tab (`/streams?view=recent`; `/updates` redirects there). The theme toggle stays in the header
+  and "Ask the papers" stays a floating button on every screen (course requirements).
+- Green means "safe" only. UI accent (selected chip, active tab, buttons) is the blue `--accent` token.
+- The map card and lists use `FindingList variant="plain"` (Hebrew name, value, limit); the station
+  page uses the full variant (English name + official source).
 - Traffic-light limits come ONLY from official sources (Ministry of Health for fecal coliforms,
   Inbar regulations 2010 for the rest) and live in `RULES` in `src/lib/quality.ts`. Never invent
   a threshold. A red/amber status must list every parameter, value and limit crossed.
@@ -41,7 +48,8 @@ Lotka–Volterra). Hebrew, RTL, mobile-first; installable to the home screen.
 - Station coordinates are hand-placed approximations in `data/station-coords.json`
   (the source has no GPS). Keys are `stream|station name` exactly as in the Excel.
 - `src/lib/*` must stay importable from server components: no `'use client'` and no React hooks there.
-  React hooks live in `src/hooks/` (client only: `useNow`, `useSeries`, `useTheme`).
+  React hooks live in `src/hooks/` (client only: `useNow`, `useSeries`, `useTheme`, `useRegion` — the
+  region shared by the map and the streams tab, saved in localStorage).
 - Data modules are split by size, so a page only ships what it uses: `lib/meta.ts` (~1 KB summary),
   `lib/geo.ts` (regions, map view, distance), `lib/stationIndex.ts` (all stations, ~100 KB: import it
   only where every station is needed, or on the server), `lib/series.ts` (per-station history fetch).

@@ -17,10 +17,11 @@
   --muted:         #56675f;
   --faint:         #8a9a92;
 
-  --accent:        #0b7a4b;
-  --accent-hover:  #096740;
+  /* UI accent (selected chip, active tab, buttons) is water blue, so green only ever means "safe". */
+  --accent:        #0b6fa4;
+  --accent-hover:  #095c88;
   --accent-fg:     #ffffff;
-  --accent-soft:   #e3f3ea;
+  --accent-soft:   #e3f1f9;
   --water:         #0b6fa4;
   --water-soft:    #e3f1f9;
 
@@ -49,10 +50,10 @@
   --muted:         #92a59b;
   --faint:         #64776d;
 
-  --accent:        #34c483;
-  --accent-hover:  #4bd496;
-  --accent-fg:     #04140c;
-  --accent-soft:   #12291f;
+  --accent:        #4fb3e6;
+  --accent-hover:  #6cc2ec;
+  --accent-fg:     #04121b;
+  --accent-soft:   #0f2230;
   --water:         #4fb3e6;
   --water-soft:    #0f2230;
 
@@ -145,6 +146,7 @@ body {
   transition: transform .15s ease;
 }
 .nw-pin svg { width: 14px; height: 14px; }
+.nw-pin--small { width: 18px; height: 18px; font-size: 11px; border-width: 2px; }
 .nw-pin--safe { background: var(--safe); }
 .nw-pin--caution { background: var(--caution); }
 .nw-pin--danger { background: var(--danger); }

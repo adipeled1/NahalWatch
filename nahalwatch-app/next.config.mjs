@@ -7,6 +7,12 @@ const scriptSrc = ["'self'", "'unsafe-inline'", ...(isDev ? ["'unsafe-eval'"] : 
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The dev-only Next badge sits on top of the mobile tab bar.
+  devIndicators: false,
+  // The updates feed is now the "recent samples" view of the streams tab; keep old links working.
+  async redirects() {
+    return [{ source: '/updates', destination: '/streams?view=recent', permanent: false }];
+  },
   async headers() {
     return [
       {
