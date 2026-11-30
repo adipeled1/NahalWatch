@@ -1,6 +1,6 @@
 # NahalWatch — `nahalwatch-app`
 
-This is the Next.js application (PWA) for NahalWatch.
+This is the Next.js application (PWA) for NahalWatch. Live site: **https://nahal-watch.vercel.app**
 
 For the project overview, data sources and the official traffic-light rules, see the repository root:
 

@@ -11,7 +11,7 @@ Every warning names the parameter, the measured value and the official limit it 
 
 <br/>
 
-![Status](https://img.shields.io/badge/status-student_project_·_demo_soon-2ea44f?style=flat-square)
+[![Status](https://img.shields.io/badge/status-student_project_·_live-2ea44f?style=flat-square)](https://nahal-watch.vercel.app)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square&logo=typescript&logoColor=white)
@@ -22,6 +22,8 @@ Every warning names the parameter, the measured value and the official limit it 
 ![PWA](https://img.shields.io/badge/PWA-installable_·_offline-5A0FC8?style=flat-square&logo=pwa&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-optional_RAG-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Vitest-57_tests-6E9F18?style=flat-square&logo=vitest&logoColor=white)
+
+### [🌐 nahal-watch.vercel.app](https://nahal-watch.vercel.app)
 
 [**Run it**](#-getting-started) &nbsp;·&nbsp;
 [**Traffic-light rules**](#-how-the-traffic-light-works) &nbsp;·&nbsp;
