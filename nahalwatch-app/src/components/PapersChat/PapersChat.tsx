@@ -20,7 +20,8 @@ const SUGGESTIONS = [
   'איך טמפרטורה ואור שמש משפיעים על שרידות החיידקים?',
 ];
 
-type Answer = { status: 'loading' } | { status: 'done'; text: string } | { status: 'off' };
+// 'offline': no connection, so no written answer (the quotes still work from the saved papers).
+type Answer = { status: 'loading' } | { status: 'done'; text: string } | { status: 'off' } | { status: 'offline' };
 type Message =
   | { id: number; role: 'user'; text: string }
   | { id: number; role: 'bot'; result: SearchResult; answer?: Answer };
@@ -108,10 +109,17 @@ export default function PapersChat({ canWriteAnswers = false, raised = false }: 
         const result = search(idx, text);
         // The quotes appear right away; the written answer (if available) fills in above them.
         const canWrite = canWriteAnswers && result.hits.length > 0;
-        setMessages((m) => [...m, { id: botId, role: 'bot', result, answer: canWrite ? { status: 'loading' } : undefined }]);
+        const offline = !navigator.onLine;
+        const first: Answer | undefined = canWrite ? (offline ? { status: 'offline' } : { status: 'loading' }) : undefined;
+        setMessages((m) => [...m, { id: botId, role: 'bot', result, answer: first }]);
         setPending(false);
-        if (!canWrite) return;
+        if (!canWrite || offline) return;
         const answer = await fetchAnswer(text, result.hits.map((h) => h.idx));
+        if (!answer && !navigator.onLine) {
+          // Lost the connection mid-way: say so, and keep promising answers for when it's back.
+          setAnswer({ status: 'offline' });
+          return;
+        }
         setAnswer(answer ? { status: 'done', text: answer } : { status: 'off' });
         setWriting(Boolean(answer));
       })
@@ -210,9 +218,10 @@ export default function PapersChat({ canWriteAnswers = false, raised = false }: 
                   <div className="space-y-1">
                     <p className="font-bold">אין חיבור לאינטרנט</p>
                     <p className="text-muted">
-                      בפעם הראשונה צריך לפתוח את השאלות למאמרים כשיש אינטרנט. אחרי זה המאמרים נשמרים במכשיר
-                      ואפשר לשאול גם בלי חיבור.
+                      חיפוש ציטוטים במאמרים עובד גם בלי אינטרנט, אבל רק אחרי שפותחים אותו פעם אחת כשיש חיבור.
+                      אז המאמרים נשמרים במכשיר.
                     </p>
+                    {canWriteAnswers && <p className="text-muted">התשובה המסוכמת תמיד צריכה חיבור לאינטרנט.</p>}
                   </div>
                 ) : (
                   <div className="space-y-1">
@@ -321,6 +330,14 @@ function EmptyState({ index, onAsk, generation }: { index: PapersIndex | null; o
 
 function AnswerBubble({ id, answer, count }: { id: number; answer: Answer; count: number }) {
   if (answer.status === 'off') return null;
+  if (answer.status === 'offline') {
+    return (
+      <div role="status" className="flex items-start gap-2 rounded-2xl rounded-ss-sm border border-border bg-surface px-3.5 py-2.5 text-sm text-muted shadow-sm">
+        <WifiOff className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <span>אין חיבור לאינטרנט, ולכן אין תשובה מסוכמת. הציטוטים מהמאמרים למטה עובדים גם בלי חיבור.</span>
+      </div>
+    );
+  }
   if (answer.status === 'loading') {
     return (
       <div className="flex items-center gap-2 rounded-2xl rounded-ss-sm border border-border bg-surface px-3.5 py-2.5 text-sm text-muted shadow-sm" aria-label="כותב תשובה">
