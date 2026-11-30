@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { BookOpenText, ChevronDown, FileText, Quote, RotateCcw, Send, Sparkles, User, X } from 'lucide-react';
+import { BookOpenText, ChevronDown, FileText, Quote, RotateCcw, Send, Sparkles, User, WifiOff, X } from 'lucide-react';
 import { buildIndex, highlight, search, type PapersIndex, type SearchHit, type SearchResult } from '@/lib/papers';
 import { splitCitations, type AskResponse } from '@/lib/answer';
 
@@ -59,7 +59,10 @@ export default function PapersChat({ canWriteAnswers = false, raised = false }: 
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [pending, setPending] = useState(false);
-  const [failed, setFailed] = useState(false);
+  // Why the papers couldn't load: no connection (they are saved on the device only after the chat
+  // was opened online once) or anything else.
+  const [failed, setFailed] = useState<'offline' | 'error' | null>(null);
+  const fail = () => setFailed(navigator.onLine ? 'error' : 'offline');
   // Turns false after a failed answer, so the header stops promising written answers.
   const [writing, setWriting] = useState(canWriteAnswers);
   const lastQuestion = useRef<HTMLDivElement>(null);
@@ -70,7 +73,7 @@ export default function PapersChat({ canWriteAnswers = false, raised = false }: 
 
   useEffect(() => {
     if (!open) return;
-    loadIndex().then(setIndex, () => setFailed(true));
+    loadIndex().then(setIndex, fail);
     if (matchMedia('(min-width: 1024px)').matches) inputRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     window.addEventListener('keydown', onKey);
@@ -92,7 +95,7 @@ export default function PapersChat({ canWriteAnswers = false, raised = false }: 
     const text = q.trim();
     if (!text || pending) return;
     setInput('');
-    setFailed(false);
+    setFailed(null);
     setPending(true);
     const userId = ++nextId.current;
     const botId = ++nextId.current;
@@ -113,7 +116,7 @@ export default function PapersChat({ canWriteAnswers = false, raised = false }: 
         setWriting(Boolean(answer));
       })
       .catch(() => {
-        setFailed(true);
+        fail();
         setPending(false);
       });
   };
@@ -201,8 +204,22 @@ export default function PapersChat({ canWriteAnswers = false, raised = false }: 
             )}
 
             {failed && (
-              <div className="rounded-xl border border-danger/30 bg-danger-soft p-3 text-sm text-danger">
-                לא הצלחתי לטעון את המאמרים. בדקו את החיבור ונסו שוב.
+              <div role="status" className="flex gap-3 rounded-xl border border-border bg-surface p-3 text-sm text-fg shadow-sm">
+                <WifiOff className="mt-0.5 size-5 shrink-0 text-muted" aria-hidden />
+                {failed === 'offline' ? (
+                  <div className="space-y-1">
+                    <p className="font-bold">אין חיבור לאינטרנט</p>
+                    <p className="text-muted">
+                      בפעם הראשונה צריך לפתוח את השאלות למאמרים כשיש אינטרנט. אחרי זה המאמרים נשמרים במכשיר
+                      ואפשר לשאול גם בלי חיבור.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-1">
+                    <p className="font-bold">המאמרים לא נטענו</p>
+                    <p className="text-muted">כנראה יש בעיה בחיבור. נסו לשאול שוב בעוד רגע.</p>
+                  </div>
+                )}
               </div>
             )}
           </div>
