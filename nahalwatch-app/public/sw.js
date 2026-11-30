@@ -2,7 +2,7 @@
 // Pages & data: network-first (fresh when online, cached copy when offline).
 // Static assets & map tiles: cache-first.
 // Bump VERSION when the caching rules change: activate deletes every cache from older versions.
-const VERSION = 'nw-v3';
+const VERSION = 'nw-v4';
 const PAGES = `${VERSION}-pages`;
 const STATIC = `${VERSION}-static`;
 const TILES = `${VERSION}-tiles`;

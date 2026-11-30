@@ -33,7 +33,9 @@ const nextConfig = {
               // Map tiles: OpenStreetMap (street) and Esri World Imagery (satellite).
               "img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com",
               "font-src 'self'",
-              "connect-src 'self'",
+              // The service worker fetches the tiles itself (to cache them), and /sw.js is served
+              // with this same policy, so the tile hosts must be allowed here too.
+              "connect-src 'self' https://tile.openstreetmap.org https://server.arcgisonline.com",
               "worker-src 'self'",
               "manifest-src 'self'",
               "frame-ancestors 'none'",
