@@ -64,7 +64,7 @@ export default function AppShell({ children, canWriteAnswers = false }: { childr
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile top bar */}
-        <header className="safe-top sticky top-0 z-[1000] flex items-center justify-between border-b border-border bg-surface/90 px-4 py-2.5 backdrop-blur-md lg:hidden">
+        <header className="sticky top-0 z-[1000] flex items-center justify-between border-b border-border bg-surface/90 px-4 pt-[calc(env(safe-area-inset-top)+0.625rem)] pb-2.5 backdrop-blur-md lg:hidden">
           <Brand compact />
           <button
             type="button"
@@ -82,7 +82,7 @@ export default function AppShell({ children, canWriteAnswers = false }: { childr
 
         {/* Mobile bottom tab bar */}
         <nav
-          className="safe-bottom fixed inset-x-0 bottom-0 z-[1000] border-t border-border bg-surface/95 backdrop-blur-md lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-[1000] pb-[env(safe-area-inset-bottom)] border-t border-border bg-surface/95 backdrop-blur-md lg:hidden"
           aria-label="ניווט ראשי"
         >
           <ul className="grid grid-cols-4">

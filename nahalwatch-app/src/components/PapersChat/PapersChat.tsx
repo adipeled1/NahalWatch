@@ -159,7 +159,7 @@ export default function PapersChat({ canWriteAnswers = false, raised = false }: 
           className="nw-chat-in fixed inset-0 z-[1100] flex flex-col overflow-hidden bg-surface lg:inset-auto lg:right-[17rem] lg:bottom-28 lg:h-[min(700px,calc(100dvh-9rem))] lg:w-[440px] lg:rounded-2xl lg:border lg:border-border lg:shadow-pop"
         >
           {/* Header */}
-          <div className="safe-top bg-accent text-accent-fg shadow-md">
+          <div className="bg-accent pt-[env(safe-area-inset-top)] text-accent-fg shadow-md">
             <div className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-fg/15">
@@ -245,7 +245,7 @@ export default function PapersChat({ canWriteAnswers = false, raised = false }: 
           )}
 
           {/* Input */}
-          <form onSubmit={onSubmit} className={`safe-bottom flex gap-2 bg-surface p-3 ${messages.length ? '' : 'border-t border-border'}`}>
+          <form onSubmit={onSubmit} className={`flex gap-2 bg-surface p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] ${messages.length ? '' : 'border-t border-border'}`}>
             <input
               ref={inputRef}
               value={input}

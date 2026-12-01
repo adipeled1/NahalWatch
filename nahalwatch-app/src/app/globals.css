@@ -120,13 +120,19 @@ body {
 
 .num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
 
-.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
-.safe-top { padding-top: env(safe-area-inset-top); }
+/* Notch / home-indicator space: use Tailwind classes that add it to the element's own padding,
+   e.g. pt-[calc(env(safe-area-inset-top)+0.625rem)]. (A plain .safe-top class here would beat
+   Tailwind's py-* — unlayered CSS wins over the utilities layer — and wipe that padding out.) */
 
 .scrollbar-none { scrollbar-width: none; }
 .scrollbar-none::-webkit-scrollbar { display: none; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* Recharts charts take focus when tapped (for keyboard navigation) and the browser then frames
+   the whole chart. Keep that ring for keyboard users only: not on a mouse click, not on touch screens. */
+.recharts-wrapper :focus:not(:focus-visible) { outline: none; }
+@media (hover: none) { .recharts-wrapper :focus { outline: none; } }
 
 /* "Ask the papers" chat panel */
 @keyframes nw-chat-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }

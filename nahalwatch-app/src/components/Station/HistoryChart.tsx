@@ -5,6 +5,7 @@ import { PARAMS, paramInfo } from '@/lib/params';
 import { RULES, fmt } from '@/lib/quality';
 import type { Sample } from '@/lib/types';
 import { Chip } from '@/components/ui/Card';
+import { LINE_CURSOR, TOOLTIP } from '@/components/ui/chartTooltip';
 
 const RANGES = [
   { id: '5', label: '5 שנים', years: 5 },
@@ -121,7 +122,8 @@ export function HistoryChart({ samples, expert }: { samples: Sample[]; expert: b
               tickLine={false}
             />
             <Tooltip
-              contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, fontSize: 12, direction: 'rtl' }}
+              {...TOOLTIP}
+              cursor={LINE_CURSOR}
               labelFormatter={(t) => dateFmt.format(new Date(Number(t)))}
               formatter={(v, _name, item) => [`${fmt(Number(item?.payload?.raw ?? v))} ${info.unit}`, info.he]}
             />

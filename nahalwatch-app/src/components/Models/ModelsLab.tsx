@@ -10,9 +10,9 @@ import { FCOLI_RULE, fmt, severityOf } from '@/lib/quality';
 import { useNow } from '@/hooks/useNow';
 import { Card, CardHeader, PageHeader, Stat } from '@/components/ui/Card';
 import { LoadError } from '@/components/ui/LoadError';
+import { BAR_CURSOR, LINE_CURSOR, TOOLTIP } from '@/components/ui/chartTooltip';
 
 const MONTHS = ['ינו׳', 'פבר׳', 'מרץ', 'אפר׳', 'מאי', 'יוני', 'יולי', 'אוג׳', 'ספט׳', 'אוק׳', 'נוב׳', 'דצמ׳'];
-const tooltipStyle = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, fontSize: 12, direction: 'rtl' as const };
 // Official fecal-coliform limits (Ministry of Health), from RULES in quality.ts.
 const FCOLI_CAUTION = FCOLI_RULE.cautionAbove!;
 const FCOLI_DANGER = FCOLI_RULE.dangerAbove!;
@@ -123,7 +123,7 @@ function LogisticCard({ stationId, now }: { stationId: string; now: Date }) {
               <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="t" type="number" domain={[0, 14]} tickCount={8} stroke="var(--faint)" fontSize={12} tickFormatter={(t) => `${t}d`} />
               <YAxis stroke="var(--faint)" fontSize={12} width={48} tickFormatter={(v) => fmt(v)} />
-              <Tooltip contentStyle={tooltipStyle} labelFormatter={(t) => `יום ${Number(t).toFixed(1)}`} formatter={(v) => [fmt(Math.round(Number(v))), 'cfu/100ml']} />
+              <Tooltip {...TOOLTIP} cursor={LINE_CURSOR} labelFormatter={(t) => `יום ${Number(t).toFixed(1)}`} formatter={(v) => [fmt(Math.round(Number(v))), 'cfu/100ml']} />
               <ReferenceLine y={k} stroke="var(--water)" strokeDasharray="4 4" label={{ value: 'K', fill: 'var(--water)', fontSize: 12, position: 'right' }} />
               <ReferenceLine y={FCOLI_DANGER} stroke="var(--danger)" strokeDasharray="5 4" />
               <ReferenceLine y={FCOLI_CAUTION} stroke="var(--caution)" strokeDasharray="5 4" />
@@ -137,7 +137,12 @@ function LogisticCard({ stationId, now }: { stationId: string; now: Date }) {
           <Slider label="r — קצב ליום" value={r} min={0.05} max={2} step={0.05} onChange={setR} display={r.toFixed(2)} />
         </div>
         <p className="text-xs text-muted">
-          {day != null ? <>האוכלוסייה מגיעה ל-95% מהרמה העונתית אחרי כ-<b className="num text-fg">{day.toFixed(1)}</b> ימים.</> : 'בטווח של שבועיים האוכלוסייה עוד לא מתייצבת.'}
+          {/* "Settled" = within 5% of K, from above or below. At t = 0 the last sample is already there. */}
+          {day == null
+            ? 'בטווח של שבועיים האוכלוסייה עוד לא מתייצבת.'
+            : day === 0
+              ? 'המדידה האחרונה כבר קרובה לרמה העונתית (פער של פחות מ-5%), ולכן האוכלוסייה כמעט לא משתנה.'
+              : <>האוכלוסייה מתייצבת, כלומר מגיעה לטווח של 5% מהרמה העונתית, אחרי כ-<b className="num text-fg">{day.toFixed(1)}</b> ימים.</>}
         </p>
       </div>
     </Card>
@@ -160,7 +165,7 @@ function SeasonCard({ monthly }: { monthly: (number | null)[] }) {
               <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="m" stroke="var(--faint)" fontSize={12} reversed />
               <YAxis stroke="var(--faint)" fontSize={12} width={48} tickFormatter={(v) => fmt(v)} />
-              <Tooltip contentStyle={tooltipStyle} formatter={(v) => [fmt(Number(v)), 'חציון cfu/100ml']} />
+              <Tooltip {...TOOLTIP} cursor={BAR_CURSOR} formatter={(v) => [fmt(Number(v)), 'חציון cfu/100ml']} />
               <Bar dataKey="v" radius={[6, 6, 0, 0]}>
                 {data.map((d) => <Cell key={d.m} fill={d.has ? color(d.v) : 'var(--border)'} />)}
               </Bar>
@@ -202,7 +207,7 @@ function BacktestCard({ stationId }: { stationId: string }) {
                   <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={(t) => String(new Date(t).getFullYear())} stroke="var(--faint)" fontSize={12} />
                   <YAxis scale="log" domain={[1, 'auto']} allowDataOverflow stroke="var(--faint)" fontSize={12} width={52} tickFormatter={(v) => fmt(v)} />
-                  <Tooltip contentStyle={tooltipStyle} labelFormatter={(t) => new Date(Number(t)).toLocaleDateString('he-IL')} formatter={(v, n) => [fmt(Number(v)), n === 'measured' ? 'נמדד' : 'מודל']} />
+                  <Tooltip {...TOOLTIP} cursor={LINE_CURSOR} labelFormatter={(t) => new Date(Number(t)).toLocaleDateString('he-IL')} formatter={(v, n) => [fmt(Number(v)), n === 'measured' ? 'נמדד' : 'מודל']} />
                   <Legend formatter={(v) => (v === 'measured' ? 'נמדד בשטח' : 'תחזית המודל')} wrapperStyle={{ fontSize: 12 }} />
                   <ReferenceLine y={FCOLI_DANGER} stroke="var(--danger)" strokeDasharray="5 4" />
                   <Line dataKey="measured" stroke="var(--water)" strokeWidth={1.5} dot={{ r: 2 }} isAnimationActive={false} />
@@ -238,7 +243,7 @@ function LotkaVolterraCard() {
                 <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="t" type="number" domain={[0, 30]} stroke="var(--faint)" fontSize={12} tickFormatter={(t) => `${t}d`} />
                 <YAxis stroke="var(--faint)" fontSize={12} width={40} />
-                <Tooltip contentStyle={tooltipStyle} labelFormatter={(t) => `יום ${t}`} formatter={(v, n) => [Number(v).toFixed(1), n === 'prey' ? 'חיידקים (B)' : 'פרוטוזואה (P)']} />
+                <Tooltip {...TOOLTIP} cursor={LINE_CURSOR} labelFormatter={(t) => `יום ${t}`} formatter={(v, n) => [Number(v).toFixed(1), n === 'prey' ? 'חיידקים (B)' : 'פרוטוזואה (P)']} />
                 <Legend formatter={(v) => (v === 'prey' ? 'חיידקים (טרף)' : 'פרוטוזואה (טורף)')} wrapperStyle={{ fontSize: 12 }} />
                 <Line dataKey="prey" stroke="var(--danger)" strokeWidth={2} dot={false} isAnimationActive={false} />
                 <Line dataKey="predator" stroke="var(--water)" strokeWidth={2} dot={false} isAnimationActive={false} />
