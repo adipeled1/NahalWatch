@@ -366,8 +366,8 @@ screens = [
      "Green, amber or red from each station's latest sample. Opens on the Upper Jordan sources, where the Snir, Dan and Hermon meet."),
     ("phone-station.png", "Why red?",
      "Every parameter over its official limit, with the value, the limit and its source; forecast, nearby safe alternative, Waze."),
-    ("phone-updates.png", "Updates feed",
-     "The latest sample from every station, with a regional status ring and each exceedance spelled out."),
+    ("phone-recent.png", "Recent samples",
+     "The latest sample from every station, newest first, each with its main exceedance and limit; filter by region or warnings only."),
     ("phone-papers.png", "Ask the papers",
      f"A RAG chat over {STATS['papers']} open-access papers: exact quotes with page and APA citation; a short written answer when a Gemini key is set."),
 ]
@@ -527,10 +527,12 @@ text(M + Cm(1.0), fy, SW - 2 * M - Cm(8.4) - G, Cm(3.9), [
      ("   ·   Braude College of Engineering, Karmiel", {})],
     [(f"Data: Israeli stream water-quality monitoring, {STATS['years']} · Map © OpenStreetMap contributors", {"size": 17, "color": RGBColor(0xC9, 0xD2, 0xEA)})],
 ], size=21, color=WHITE, anchor=MSO_ANCHOR.MIDDLE, after=4)
-# QR to the GitHub repository (assets/qr-github.png, made with segno). Swap for a demo QR once the site is deployed.
+# QR to the live site, https://nahal-watch.vercel.app (assets/qr-site.png, made with segno:
+# segno.make(url, error="m").save(..., scale=20, border=2, dark="#2B2765")). The GitHub QR,
+# assets/qr-github.png, is kept in assets but not placed on the poster.
 box(SW - M - Cm(6.4), fy, Cm(6.4), Cm(3.9), fill=CARD, line=NAVY, radius=0.12, name="QR card")
-picture(ASSETS / "qr-github.png", SW - M - Cm(6.1), fy + Cm(0.3), Cm(3.3), Cm(3.3), name="QR GitHub", border=False)
-text(SW - M - Cm(2.7), fy, Cm(2.5), Cm(3.9), [[("Code on", {"size": 14, "color": MUTED})], [("GitHub", {"bold": True, "size": 18, "color": NAVY})]],
+picture(ASSETS / "qr-site.png", SW - M - Cm(6.1), fy + Cm(0.3), Cm(3.3), Cm(3.3), name="QR live site", border=False)
+text(SW - M - Cm(2.7), fy, Cm(2.5), Cm(3.9), [[("Open the", {"size": 14, "color": MUTED})], [("app", {"bold": True, "size": 18, "color": NAVY})]],
      align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 
 prs.save(OUT)
