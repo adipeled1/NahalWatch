@@ -10,7 +10,7 @@ const heebo = Heebo({ subsets: ['hebrew', 'latin'], variable: '--font-heebo', di
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: 'NahalWatch', template: '%s · NahalWatch' },
-  description: 'מפת רמזור לאיכות המים בנחלי ישראל — האם אפשר להיכנס למים היום? מבוסס על 30 שנות נתוני ניטור ומודלים אקולוגיים.',
+  description: 'מפת רמזור לאיכות המים בנחלי ישראל — מה נמצא בדגימה האחרונה בכל נחל. מבוסס על 30 שנות נתוני ניטור ומודלים אקולוגיים.',
   applicationName: 'NahalWatch',
   appleWebApp: { capable: true, title: 'NahalWatch', statusBarStyle: 'default' },
   formatDetection: { telephone: false },

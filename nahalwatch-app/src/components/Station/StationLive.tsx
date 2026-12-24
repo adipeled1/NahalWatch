@@ -6,21 +6,43 @@
  * until hydration) and the server HTML always matches the first client render.
  */
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { CalendarClock, ChevronLeft, LineChart as LineIcon, Navigation } from 'lucide-react';
 import { useNow } from '@/hooks/useNow';
 import { useSeries } from '@/hooks/useSeries';
-import { forecastFcoli } from '@/lib/models';
-import { STALE_DAYS, ageInDays, ageLabel, fmt, type Status } from '@/lib/quality';
+import { FORECAST_RATE, forecastFcoli, typicalLevel } from '@/lib/models';
+import { STALE_DAYS, ageInDays, ageLabel, assessForToday, fmt, type Assessment, type Status } from '@/lib/quality';
 import { pickSafeAlternative, type SafeCandidate } from '@/lib/alternatives';
 import type { Station } from '@/lib/types';
 import { Card, CardHeader, Disclosure } from '@/components/ui/Card';
 import { LoadError } from '@/components/ui/LoadError';
-import { ForecastStrip } from './ForecastStrip';
+import { statusTone } from '@/components/ui/Status';
+import { ForecastStrip, TypicalLevelText } from './ForecastStrip';
 import { HistoryChart } from './HistoryChart';
 
 /** Sample days are calendar days: format them in UTC so server and browser print the same date. */
 const sampleDateFmt = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+/**
+ * The verdict at the top of the page. Whether a good sample is still recent enough depends on today's date;
+ * until the browser's clock is known the sample counts as old, so the page never shows a wrong green.
+ */
+export function AnswerCard({ assessment, day, children }: { assessment: Assessment; day: string; children: ReactNode }) {
+  const now = useNow();
+  const shown = assessForToday(assessment, now ? ageInDays(day, now) : Infinity);
+  const tone = statusTone(shown.status);
+  return (
+    <Card className={`border-2 ${tone.border}`}>
+      <div className={`rounded-t-2xl px-5 py-4 ${tone.bg}`}>
+        <div className={`flex items-center gap-2 text-base font-bold ${tone.text}`}>
+          <tone.Icon className="size-6" aria-hidden />{shown.headline}
+        </div>
+        <p className="mt-1 text-sm">{shown.familyAnswer}</p>
+      </div>
+      {children}
+    </Card>
+  );
+}
 
 /** "דגימה אחרונה: <date> (<age>)": one line, amber with a short warning when the sample is stale. */
 export function LatestSampleAge({ day }: { day: string }) {
@@ -37,7 +59,7 @@ export function LatestSampleAge({ day }: { day: string }) {
   );
 }
 
-/** The 3-day forecast and, for a non-green station, the nearest green one with current data. */
+/** The 3-day forecast (or, without a recent sample, the typical level of the month) and, for a non-green station, the nearest green one with current data. */
 export function ForecastAndAlternative({
   station,
   status,
@@ -52,6 +74,7 @@ export function ForecastAndAlternative({
 }) {
   const now = useNow();
   const forecast = useMemo(() => (now ? forecastFcoli(station, now) : null), [station, now]);
+  const typical = now && !forecast ? typicalLevel(station, now) : null;
   const alt = now && status !== 'safe' ? pickSafeAlternative(candidates, now) : null;
 
   return (
@@ -64,12 +87,26 @@ export function ForecastAndAlternative({
             <Disclosure summary="איך זה מחושב?" className="mt-3 border-t border-border pt-3">
               <p className="text-xs leading-relaxed text-muted">
                 מהדגימה האחרונה אל הרמה העונתית האופיינית לתחנה: N₀ = <span className="num">{fmt(forecast.n0)}</span> ({forecast.fromDate}),
-                K = חציון חודשי היסטורי = <span className="num">{fmt(forecast.k)}</span>, r = 0.35 ליום.
+                K = הרמה האופיינית לחודש = <span className="num">{fmt(forecast.k)}</span>, r = <span className="num">{FORECAST_RATE}</span> ליום (הנחה שלנו).
               </p>
               <Link href={modelsHref} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-accent">
                 פתח במעבדת המודלים <ChevronLeft className="size-4" aria-hidden />
               </Link>
             </Disclosure>
+          </div>
+        </Card>
+      )}
+      {typical && (
+        <Card>
+          <CardHeader icon={<LineIcon className="size-4" />} title="הרמה האופיינית לעונה" subtitle="קוליפורמים צואתיים, מכל שנות הניטור" />
+          <div className="px-4 pb-4">
+            <TypicalLevelText typical={typical} />
+            <p className="mt-2 text-xs leading-relaxed text-muted">
+              זה חציון של מדידות מהעבר, ולא מדידה או תחזית להיום. תחזית מוצגת רק כשיש דגימה מהשבועיים האחרונים.
+            </p>
+            <Link href={modelsHref} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-accent">
+              פתח במעבדת המודלים <ChevronLeft className="size-4" aria-hidden />
+            </Link>
           </div>
         </Card>
       )}

@@ -4,18 +4,20 @@ This folder (`nahalwatch-app/`) is the Next.js app. Project docs, the poster and
 sheet live in `../documentation/`; the project overview is `../README.md`.
 
 NahalWatch is a public, no-login, news-style PWA that answers
-"is this stream safe to swim in today?" for Israeli streams, using ~30 years of
+"what did the latest sample find, and was it within the limits?" for Israeli streams, using ~30 years of
 monitoring samples (data/raw/*.xlsx) plus ecological models (logistic growth,
 Lotka–Volterra). Hebrew, RTL, mobile-first; installable to the home screen.
 
 ## Stack
 - Next.js (App Router) + React, TypeScript, Tailwind CSS v4
 - Leaflet / react-leaflet (OpenStreetMap + Esri imagery tiles), Recharts, lucide-react
-- No backend: data is static JSON in `public/data/`, user state in localStorage
+- Data is static JSON in `public/data/`, user state in localStorage. The only server code is `/api/ask`
+  (optional written answers in "Ask the papers")
 
 ## Commands
 - `npm run data` — rebuild `public/data/*` from the spreadsheet in `data/raw/`
 - `npm run analysis` — rebuild `public/data/analysis.json` (statistics + simulation profiles); run after `npm run data`
+- `npm run verify-stats` — recompute the statistics with SciPy/NumPy (`scripts/verify_stats.py`) and compare
 - `npm run bathing` — rebuild the bathing-sites layer (`public/data/bathing*`) from the Ministry of Health file in `data/raw/`
 - `npm run update-data` — all three data builds and the tests, after replacing a file in `data/raw/`
   (one `streams-*.xlsx` and one `moh-bathing-*.xlsx`); `update-data.bat` runs it on a double click
@@ -34,6 +36,12 @@ Lotka–Volterra). Hebrew, RTL, mobile-first; installable to the home screen.
 - Mobile tabs: מפה · נחלים · ניתוח · מודלים · מידע. The old updates feed is the "recent samples" view of the
   streams tab (`/streams?view=recent`; `/updates` redirects there). The theme toggle stays in the header
   and "Ask the papers" stays a floating button on every screen (course requirements).
+- Verdicts speak about the latest sample, in the past tense, never "you can go in". An old green sample is shown
+  gray (`assessForToday`), an old red one stays red. "לא להיכנס" is only for the bathing (fecal coliform) limit;
+  the Inbar limits are about water quality.
+- The 3-day forecast shows only with a sample from the last `FORECAST_MAX_AGE_DAYS`; otherwise the typical level.
+- Math and model code (`src/lib/stats/`, `models.ts`, `streamAutomaton.ts`, `build-analysis.mjs`) is read by the
+  lecturer: full names, the formula above each function, simple loops, no clever one-liners.
 - Green means "safe" only. UI accent (selected chip, active tab, buttons) is the blue `--accent` token.
 - The map card and lists use `FindingList variant="plain"` (Hebrew name, value, limit); the station
   page uses the full variant (English name + official source).
@@ -53,8 +61,7 @@ Lotka–Volterra). Hebrew, RTL, mobile-first; installable to the home screen.
   `text-sm` body, `text-xs` secondary (chart labels 12px). `font-extrabold` only for page titles and
   the brand; no `font-medium`. Defined at the top of `globals.css`; `src/app/typeScale.test.ts` fails
   on anything else.
-- Station coordinates are hand-placed approximations in `data/station-coords.json`
-  (the source has no GPS). Keys are `stream|station name` exactly as in the Excel.
+- The estimated coordinates in `data/station-coords.json` are placed by hand (the source has no GPS). Keys are `stream|station name` exactly as in the Excel.
 - `src/lib/*` must stay importable from server components: no `'use client'` and no React hooks there.
   React hooks live in `src/hooks/` (client only: `useNow`, `useSeries`, `useTheme`, `useRegion` — the
   region shared by the map and the streams tab, saved in localStorage).
@@ -73,7 +80,7 @@ Lotka–Volterra). Hebrew, RTL, mobile-first; installable to the home screen.
 - Route files: `error.tsx` (page errors, shell stays up), `global-error.tsx` (root layout errors),
   `not-found.tsx`, `sitemap.ts` and `robots.ts` (use `SITE_URL` from `lib/site.ts`).
 - Analysis page (`/analysis`) and spatial simulation (`/models#simulation`): all statistics are computed at
-  build time by `scripts/build-analysis.mjs` with `src/lib/stats.ts` (no dependencies, checked against SciPy)
+  build time by `scripts/build-analysis.mjs` with `src/lib/stats/` (our own code, checked with `npm run verify-stats`)
   into `public/data/analysis.json`; the pages only display it. The simulation is `src/lib/streamAutomaton.ts`
   and runs in the browser. Wording that interprets results (component names, conclusions) is guarded by
   `src/lib/analysis.test.ts`: if it fails after new data, fix the text, not the test. Flow speed and decay rate

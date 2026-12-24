@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { ForecastLine, ForecastStrip } from './ForecastStrip';
+import { ForecastLine, ForecastStrip, TypicalLevelText } from './ForecastStrip';
 
 afterEach(cleanup);
 
@@ -9,10 +9,10 @@ const forecast = {
   n0: 2400,
   fromDate: '2026-11-23',
   points: [
-    { date: '2026-11-25', value: 191, kind: 'forecast' as const },
-    { date: '2026-11-26', value: 140, kind: 'forecast' as const },
-    { date: '2026-11-27', value: 120, kind: 'forecast' as const },
-    { date: '2026-11-28', value: 110, kind: 'forecast' as const },
+    { date: '2026-11-25', value: 191 },
+    { date: '2026-11-26', value: 140 },
+    { date: '2026-11-27', value: 120 },
+    { date: '2026-11-28', value: 110 },
   ],
 };
 
@@ -37,5 +37,11 @@ describe('ForecastStrip', () => {
     render(<ForecastStrip forecast={forecast} status="safe" />);
     expect(screen.getAllByText('תקין')).toHaveLength(4);
     expect(screen.queryByText(/רק דגימה חדשה/)).toBeNull();
+  });
+
+  it('without a recent sample: the typical level, compared with the bathing limit', () => {
+    render(<TypicalLevelText typical={{ value: 1200, basis: 'month' }} />);
+    expect(screen.getByText(/מעל סף הרחצה/)).toBeTruthy();
+    expect(screen.queryByText(/תחזית/)).toBeNull();
   });
 });

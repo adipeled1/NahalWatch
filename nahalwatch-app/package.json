@@ -3,10 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "data": "node scripts/build-data.mjs",
+    "data": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-data.mjs",
     "bathing": "node scripts/build-bathing.mjs",
     "update-data": "npm run data && npm run bathing && npm run analysis && npm test",
     "analysis": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-analysis.mjs",
+    "verify-stats": "npm run analysis -- --export data && python scripts/verify_stats.py",
     "icons": "node scripts/build-icons.mjs",
     "papers": "node scripts/build-papers.mjs",
     "dev": "next dev",

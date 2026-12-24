@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ageInDays, ageLabel, assess, exceedances } from './quality';
-import { backtestSeasonal, forecastFcoli, logistic, lotkaVolterra } from './models';
+import { ageInDays, ageLabel, assess, assessForToday, exceedances } from './quality';
 import { nearestSafe } from './stations';
 import { pickSafeAlternative, safeCandidatesNear } from './alternatives';
 import type { Station } from './types';
@@ -106,45 +105,22 @@ describe('nearestSafe', () => {
   });
 });
 
-describe('models', () => {
-  it('logistic converges to K', () => {
-    expect(logistic(0, 10, 0.5, 1000)).toBeCloseTo(10);
-    expect(logistic(100, 10, 0.5, 1000)).toBeCloseTo(1000, 0);
-    expect(logistic(100, 5000, 0.5, 300)).toBeCloseTo(300, 0);
+describe('verdict wording', () => {
+  it('says "do not enter" only for the bathing limit, and names the other limits as water quality', () => {
+    const bacteria = assess(sample({ Fcoli: 2400 }));
+    expect(bacteria.headline).toContain('לא להיכנס למים');
+    const chemistry = assess(sample({ Fcoli: 50, TSS105: 40 }));
+    expect(chemistry.status).toBe('danger');
+    expect(chemistry.headline).toContain('איכות המים');
+    expect(chemistry.familyAnswer).toContain('לא עברו את סף הרחצה');
+    expect(assess(sample({ TSS105: 40 })).familyAnswer).toContain('לא נמדדו');
   });
 
-  it('forecast relaxes the last sample toward the seasonal median', () => {
-    const monthly = Array(12).fill(300);
-    const f = forecastFcoli({ fcoliMonthly: monthly, latest: { d: '2026-01-01', v: { Fcoli: 5000 } } }, new Date('2026-01-02T00:00:00Z'));
-    expect(f).not.toBeNull();
-    expect(f!.points).toHaveLength(4);
-    expect(f!.points[0].value).toBeLessThan(5000);
-    expect(f!.points[3].value).toBeLessThan(f!.points[0].value);
-    expect(f!.points[3].value).toBeGreaterThan(300);
-  });
-
-  it('forecast starts on the Israeli calendar day', () => {
-    const f = forecastFcoli({ fcoliMonthly: null, latest: { d: '2026-11-20', v: { Fcoli: 100 } } }, new Date('2026-11-25T23:00:00Z'));
-    expect(f!.points[0].date).toBe('2026-11-26');
-  });
-
-  it('Lotka-Volterra stays positive and oscillates', () => {
-    const s = lotkaVolterra({ alpha: 1, beta: 0.1, delta: 0.075, gamma: 1.5, b0: 10, p0: 5, days: 30 });
-    expect(s.every((p) => p.prey >= 0 && p.predator >= 0)).toBe(true);
-    const preys = s.map((p) => p.prey);
-    expect(Math.max(...preys)).toBeGreaterThan(Math.min(...preys) * 2);
-  });
-
-  it('backtest pairs samples with other-year monthly medians', () => {
-    const samples = [
-      { d: '2020-06-01', v: { Fcoli: 100 } },
-      { d: '2021-06-01', v: { Fcoli: 150 } },
-      { d: '2022-06-01', v: { Fcoli: 120 } },
-      { d: '2023-06-01', v: { Fcoli: 5000 } },
-    ];
-    const r = backtestSeasonal(samples);
-    expect(r.pairs).toHaveLength(4);
-    // The 5000 spike is the one the seasonal model cannot foresee.
-    expect(r.accuracy).toBeCloseTo(3 / 4);
+  it('an old green sample turns gray, an old red one stays a warning', () => {
+    const green = assess(sample({ Fcoli: 50 }));
+    expect(assessForToday(green, 10).status).toBe('safe');
+    expect(assessForToday(green, 400).status).toBe('unknown');
+    const red = assess(sample({ Fcoli: 5000 }));
+    expect(assessForToday(red, 400)).toEqual(red);
   });
 });

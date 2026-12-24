@@ -1,7 +1,7 @@
 /** Derived, app-wide views over the station index (computed once per load). */
 import { distanceKm } from './geo';
 import { STATIONS } from './stationIndex';
-import { STALE_DAYS, ageInDays, assess, type Assessment, type Status } from './quality';
+import { STALE_DAYS, ageInDays, assess, assessForToday, type Assessment, type Status } from './quality';
 import type { Station } from './types';
 
 /** Stations not sampled for this long are dimmed on the map and hidden by default. */
@@ -17,7 +17,7 @@ export interface RatedStation {
 export function rateAll(now: Date = new Date()): RatedStation[] {
   return STATIONS.map((station) => {
     const ageDays = ageInDays(station.latest.d, now);
-    return { station, assessment: assess(station.latest), ageDays, old: ageDays > OLD_DAYS };
+    return { station, assessment: assessForToday(assess(station.latest), ageDays), ageDays, old: ageDays > OLD_DAYS };
   });
 }
 

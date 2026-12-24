@@ -1,8 +1,7 @@
 import { TrendingUp } from 'lucide-react';
-import type { forecastFcoli } from '@/lib/models';
-import { STATUS_RANK, fmt, severityOf, type Severity, type Status } from '@/lib/quality';
+import type { Forecast, TypicalLevel } from '@/lib/models';
+import { FCOLI_RULE, STATUS_RANK, fmt, severityOf, type Severity, type Status } from '@/lib/quality';
 
-type Forecast = NonNullable<ReturnType<typeof forecastFcoli>>;
 // Day.month only ("30.11"): with a weekday the 12px label wraps in a quarter of a phone's width.
 const dayFmt = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'numeric' });
 
@@ -34,6 +33,18 @@ export function ForecastLine({ forecast, status }: { forecast: Forecast; status:
         {' · '}<span className={`font-semibold ${c.text}`}>{c.label}</span>
       </span>
     </div>
+  );
+}
+
+/** "חציון המדידות בחודש הזה: 380 cfu/100ml, מתחת לסף הרחצה (400)". Shown when there is no recent sample to forecast from. */
+export function TypicalLevelText({ typical }: { typical: TypicalLevel }) {
+  const limit = FCOLI_RULE.dangerAbove!;
+  return (
+    <p className="text-sm">
+      {typical.basis === 'month' ? 'חציון המדידות בחודש הזה' : 'חציון שנתי (אין מדידות בחודש הזה)'}:{' '}
+      <bdi dir="ltr" className="num font-bold whitespace-nowrap">{fmt(Math.round(typical.value))} cfu/100ml</bdi>
+      {typical.value > limit ? ', מעל סף הרחצה' : ', לא מעל סף הרחצה'} (<span className="num">{fmt(limit)}</span>)
+    </p>
   );
 }
 

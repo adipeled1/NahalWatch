@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'NahalWatch',
     short_name: 'NahalWatch',
-    description: 'האם אפשר להיכנס למים היום? מפת רמזור לאיכות המים בנחלי ישראל.',
+    description: 'מה נמצא בדגימה האחרונה בכל נחל? מפת רמזור לאיכות המים בנחלי ישראל.',
     start_url: '/',
     scope: '/',
     display: 'standalone',

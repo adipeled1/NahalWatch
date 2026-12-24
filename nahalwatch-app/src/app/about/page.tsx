@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Database, Gauge, ShieldAlert, Smartphone, Users } from 'lucide-react';
+import { Calculator, Database, Gauge, ShieldAlert, Smartphone, Users } from 'lucide-react';
 import meta from '../../../public/data/meta.json';
 import { BATHING_SITES } from '@/lib/bathing';
 import { paramInfo } from '@/lib/params';
@@ -24,7 +24,7 @@ export default function AboutPage() {
     <div className="flex flex-col gap-4">
       <PageHeader
         title="על NahalWatch"
-        subtitle="נתוני מחקר אמיתיים מנחלי ישראל, בתשובה פשוטה — אפשר להיכנס למים היום?"
+        subtitle="נתוני מחקר אמיתיים מנחלי ישראל, בתשובה פשוטה: מה נמצא בדגימה האחרונה, והאם זה בתקן."
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -51,10 +51,15 @@ export default function AboutPage() {
           <CardHeader icon={<Gauge className="size-4" />} title="איך נקבע צבע הרמזור?" />
           <div className="px-4 pb-4 text-sm">
             <ul className="mb-3 flex flex-col gap-1.5 leading-relaxed">
-              <li><b className="text-safe">ירוק</b> — כל המדדים שנבדקו בתוך הערכים הרשמיים.</li>
+              <li><b className="text-safe">ירוק</b> — כל המדדים שנבדקו בתוך הערכים הרשמיים, והדגימה מחצי השנה האחרונה.</li>
+              <li><b className="text-unknown">אפור</b> — לא נמדדו קוליפורמים, או שהדגימה תקינה אבל ישנה ולא מעידה על המצב היום.</li>
               <li><b className="text-caution">צהוב</b> — קוליפורמים צואתיים 200–400 (משרד הבריאות), או מדד מעל &quot;הערך המרבי לממוצע חודשי&quot; בתקנות ענבר.</li>
               <li><b className="text-danger">אדום</b> — קוליפורמים צואתיים מעל 400 ל-100 מ״ל (משרד הבריאות), או מדד מעל &quot;הערך המרבי&quot; בתקנות ענבר, או חמצן מומס / pH מחוץ לגבול המותר.</li>
             </ul>
+            <p className="mb-2 text-xs leading-relaxed text-muted">
+              רק הסף של הקוליפורמים הוא סף רחצה. תקנות ענבר קובעות את איכות הקולחין שמוזרמים לנחל, ולכן חריגה מהן מעידה על זיהום ולא בהכרח על סיכון לרוחצים.
+              הערך 200 נקבע במקור לממוצע גיאומטרי עונתי, ואנחנו משווים אליו דגימה בודדת כדי להזהיר מוקדם.
+            </p>
             <p className="mb-2 text-xs leading-relaxed text-muted">
               בכל מצב צהוב או אדום מופיע בדיוק איזה מדד חרג, כמה נמדד ומה הערך הרשמי. מדדים ללא ערך רשמי (למשל אי-קולי וטמפרטורה) מוצגים אך לא משפיעים על הצבע.
             </p>
@@ -80,6 +85,24 @@ export default function AboutPage() {
                 <li>תקנות בריאות העם (תקני איכות מי קולחין וכללים לטיהור שפכים), התש״ע-2010 (&quot;תקנות ענבר&quot;), התוספת הראשונה — האיכות הנדרשת להזרמה לנחלים: ערך מרבי לממוצע חודשי וערך מרבי.</li>
               </ol>
             </div>
+          </div>
+        </Card>
+
+        <Card>
+          <div id="libraries" className="scroll-mt-20" />
+          <CardHeader icon={<Calculator className="size-4" />} title="איך מחשבים, ובאילו ספריות" />
+          <div className="px-4 pb-4 text-sm leading-relaxed">
+            <p>הסטטיסטיקה, המודלים והסימולציה הם קוד שכתבנו, בלי ספרייה מדעית. מעל כל פונקציה כתובה הנוסחה שלה.</p>
+            <ul className="mt-2 flex list-disc flex-col gap-1 ps-4 text-xs text-muted">
+              <li><b className="text-fg">מבחנים, PCA ורגרסיה:</b> קוד שלנו, בתיקייה <bdi className="num">src/lib/stats</bdi></li>
+              <li><b className="text-fg">לוגיסטי ולוטקה–וולטרה:</b> קוד שלנו, בקובץ <bdi className="num">src/lib/models.ts</bdi></li>
+              <li><b className="text-fg">סימולציה מרחבית:</b> קוד שלנו, בקובץ <bdi className="num">src/lib/streamAutomaton.ts</bdi></li>
+              <li><b className="text-fg">בדיקת התוצאות:</b> הספריות <bdi>SciPy</bdi> ו-<bdi>NumPy</bdi>, בקובץ <bdi className="num">scripts/verify_stats.py</bdi></li>
+              <li><b className="text-fg">קריאת קובץ האקסל:</b> הספרייה <bdi>xlsx</bdi></li>
+              <li><b className="text-fg">גרפים:</b> הספרייה <bdi>Recharts</bdi>, לציור בלבד</li>
+              <li><b className="text-fg">מפה:</b> הספרייה <bdi>Leaflet</bdi></li>
+              <li><b className="text-fg">ממשק:</b> הספריות <bdi>Next.js</bdi>, <bdi>React</bdi> ו-<bdi>Tailwind CSS</bdi></li>
+            </ul>
           </div>
         </Card>
 

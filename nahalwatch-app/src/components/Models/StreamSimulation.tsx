@@ -4,22 +4,20 @@ import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContai
 import { Grid3x3, Pause, Play } from 'lucide-react';
 import {
   COLS, HOURS, ROWS, SPILL_START, baselineProfile, cellKm, colOf, simulate, summarize,
-  type ProfileStation, type Scenario, type SimParams,
+  type Scenario, type SimParams,
 } from '@/lib/streamAutomaton';
+import type { StreamProfile } from '@/lib/analysis';
 import { fmt } from '@/lib/quality';
 import { Card, CardHeader, Chip, Disclosure } from '@/components/ui/Card';
 import { Slider } from '@/components/ui/Slider';
 import { LINE_CURSOR, TOOLTIP } from '@/components/ui/chartTooltip';
 
-interface StreamProfile { key: string; name: string; stations: ProfileStation[] }
 
 const SCENARIOS: { key: Scenario; label: string; color: string; dash?: string }[] = [
   { key: 'base', label: 'בסיס', color: 'var(--cat-1)' },
   { key: 'stress', label: 'הפרעה', color: 'var(--cat-3)' },
   { key: 'recovery', label: 'שיקום', color: 'var(--cat-2)', dash: '6 3' },
 ];
-/** Where the spill enters by default, per stream: a bridge with room downstream. */
-const DEFAULT_SPILL: Record<string, string> = { jordan: 's540', harod: 's577', kishon: 's81' };
 // Normal levels in these streams are mostly 400-5,000 and spills reach 20,000 and up, so the color changes
 // in between: normal water stays blue and the spill turns brown.
 const LOG_MIN = Math.log10(3000);
@@ -69,7 +67,7 @@ function Simulation({ stream, limit, profileFrom }: { stream: StreamProfile; lim
   const [playing, setPlaying] = useState(false);
   const [p, setP] = useState<SimParams>({
     speed: 1, decay: 0.35, spillFactor: 1, repairAfter: 48, restoration: 0.3,
-    spillIndex: Math.max(0, stations.findIndex((s) => s.id === DEFAULT_SPILL[stream.key])),
+    spillIndex: Math.max(0, stations.findIndex((s) => s.id === stream.spillAt)),
   });
   const set = (patch: Partial<SimParams>) => setP((old) => ({ ...old, ...patch }));
 
@@ -104,7 +102,7 @@ function Simulation({ stream, limit, profileFrom }: { stream: StreamProfile; lim
         {SCENARIOS.map((s) => <Chip key={s.key} active={s.key === scenario} onClick={() => setScenario(s.key)}>{s.label}</Chip>)}
       </div>
       <p className="text-sm leading-relaxed">
-        {scenario === 'base' && <>הנחל ברמות הרגילות שלו: חציון המדידות בכל תחנה מאז <span className="num">{profileFrom}</span>.</>}
+        {scenario === 'base' && <>הנחל ברמות הרגילות שלו, לפי חציוני המדידות בתחנות מאז <span className="num">{profileFrom}</span>. התרחיש הזה קבוע בכוונה: המודל כויל כך שבלי הפרעה שום דבר לא משתנה.</>}
         {scenario === 'stress' && <>דליפת ביוב ליד {spill.name} מתחילה בשעה <span className="num">{SPILL_START}</span> ונמשכת בלי תיקון.</>}
         {scenario === 'recovery' && <>אותה דליפה מתוקנת אחרי <span className="num">{p.repairAfter}</span> שעות, ובמקביל מקורות הזיהום הקבועים יורדים ב-<span className="num">{Math.round(p.restoration * 100)}%</span>.</>}
       </p>
@@ -198,10 +196,12 @@ function Simulation({ stream, limit, profileFrom }: { stream: StreamProfile; lim
             })}
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-muted">אורך שנפגע: הקטע שבו הריכוז היה לפחות פי 2 מהרגיל באותו רגע.</p>
+        <p className="mt-2 text-xs text-muted">אורך שנפגע: סך הקטעים שבהם הריכוז היה לפחות פי 2 מהרגיל, בשעה הגרועה ביותר.</p>
       </div>
 
       <Conclusion summary={runs} />
+
+      <SensitivityTable stream={stream} />
 
       <Disclosure summary="הנחות המודל, ושינוי שלהן">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -213,19 +213,69 @@ function Simulation({ stream, limit, profileFrom }: { stream: StreamProfile; lim
           </label>
           <Slider label="עוצמת הדליפה (כפולה של אחוזון 95 בתחנה)" value={p.spillFactor} min={0.5} max={10} step={0.5} onChange={(v) => set({ spillFactor: v })} display={`×${p.spillFactor}`} />
           <Slider label="מהירות הזרימה (קמ״ש)" value={p.speed} min={0.2} max={3} step={0.1} onChange={(v) => set({ speed: v })} display={p.speed.toFixed(1)} />
-          <Slider label="קצב דעיכת החיידקים (ליום)" value={p.decay} min={0.05} max={2} step={0.05} onChange={(v) => set({ decay: v })} display={p.decay.toFixed(2)} />
+          <Slider label="קצב דעיכת החיידקים (ליום)" value={p.decay} min={0.05} max={6} step={0.05} onChange={(v) => set({ decay: v })} display={p.decay.toFixed(2)} />
           <Slider label="שעות עד תיקון הדליפה" value={p.repairAfter} min={12} max={96} step={6} onChange={(v) => set({ repairAfter: v })} />
           <Slider label="הפחתת המקורות הקבועים בשיקום" value={p.restoration} min={0} max={0.9} step={0.1} onChange={(v) => set({ restoration: v })} display={`${Math.round(p.restoration * 100)}%`} />
         </div>
         <ul className="mt-3 flex list-disc flex-col gap-1 ps-4 text-xs leading-relaxed text-muted">
-          <li><b className="text-fg">מהנתונים:</b> הרמה הרגילה היא חציון המדידות בכל תחנה, ועוצמת הדליפה היא אחוזון 95 בתחנה: <span className="num">{fmt(spill.p95)}</span> ל-100 מ״ל ב{spill.name}. המרחקים הם קו ישר בין התחנות, וחלק מהמיקומים משוערים.</li>
+          <li><b className="text-fg">מהנתונים:</b> הרמה הרגילה היא חציון המדידות בכל תחנה, ועוצמת הדליפה היא אחוזון 95 בתחנה: <span className="num">{fmt(spill.p95)}</span> ל-100 מ״ל ב{spill.name}. </li>
           <li><b className="text-fg">הנחות שלנו:</b> מהירות הזרימה, קצב הדעיכה, משך הדליפה והיקף השיקום. בקובץ אין מספיק מדידות ספיקה כדי לחשב מהירות.</li>
-          <li>קצב הדעיכה ההתחלתי, <span className="num">0.35</span> ליום, זהה לקצב במודל הלוגיסטי שלמעלה. בסקירה של <bdi>Petersen &amp; Hubbart (2020)</bdi> מופיעים ערכים של כ-<span className="num">0.06</span> ליום במים נקיים ו-<span className="num">0.07–0.54</span> בסדימנט.</li>
+          <li>
+            <b className="text-fg">קצב הדעיכה</b> ההתחלתי הוא <span className="num">0.35</span> ליום. בסקירה של <bdi>Petersen &amp; Hubbart (2020)</bdi> הטווח רחב מאוד: כ-<span className="num">0.06</span> ליום במים נקיים,
+            {' '}<span className="num">0.07–0.54</span> בסדימנט, ובביצת חוף ולגונה בקליפורניה <span className="num">1–2</span> באור חלש ו-<span className="num">6</span> באור חזק.
+            {' '}בחרנו ערך נמוך, כלומר מקרה מחמיר שבו החיידקים שורדים זמן רב. בנחל רדוד ומואר הזיהום צפוי להגיע פחות רחוק.
+          </li>
+          <li>מחוון הדעיכה כמעט לא משנה את הרמה הרגילה, כי המקורות והמיהול מכוילים מחדש לכל קצב. הוא משפיע על המרחק שהדליפה מגיעה אליו.</li>
+          <li><b className="text-fg">מגבלות המרחק:</b> המרחקים הם קו ישר בין התחנות, וחלק מהמיקומים משוערים. נחל מתפתל ארוך יותר, ולכן זמני ההגעה בפועל ארוכים יותר. תחנות שקרובות זו לזו פחות מאורך תא (<span className="num">{km.toFixed(2)}</span> ק״מ) מתמזגות, והרמה בתא יכולה להיות שונה מהחציון של אחת מהן.</li>
+          <li><b className="text-fg">מגבלה מספרית:</b> צעד הזרימה מטשטש מעט את חזית הזיהום, מעבר לערבוב האמיתי במים.</li>
           <li>הכלל בכל צעד: זרימה מהתא שבמעלה הנחל (מהירה יותר באמצע), ערבוב עם התאים שבצדדים, דעיכה, ואז מקור או מיהול מקומי שכויל כך שהחציונים שנמדדו נשארים יציבים.</li>
           <li>זו המחשה ולא תחזית: לא היו מדידות של דליפה אמיתית לאורך זמן שאפשר להשוות אליהן.</li>
         </ul>
       </Disclosure>
     </div>
+  );
+}
+
+/** How the results change with the two parameters we could not measure. Computed by scripts/build-analysis.mjs. */
+function SensitivityTable({ stream }: { stream: StreamProfile }) {
+  const speeds = [...new Set(stream.sensitivity.map((row) => row.speed))];
+  const decays = [...new Set(stream.sensitivity.map((row) => row.decay))];
+  const find = (decay: number, speed: number) =>
+    stream.sensitivity.find((row) => row.decay === decay && row.speed === speed)!;
+  return (
+    <Disclosure summary="ניתוח רגישות: כמה התוצאה תלויה בהנחות">
+      <div className="overflow-x-auto overflow-y-hidden">
+        <table className="w-full text-xs">
+          <thead className="text-muted">
+            <tr>
+              <th className="py-1 text-start">דעיכה (ליום)</th>
+              {speeds.map((speed) => (
+                <th key={speed} className="px-1 text-start">זרימה <span className="num">{speed}</span> קמ״ש</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {decays.map((decay) => (
+              <tr key={decay} className="border-t border-border">
+                <td className="num py-1.5 text-start font-semibold">{decay}</td>
+                {speeds.map((speed) => {
+                  const { affectedKm, recoveryHours } = find(decay, speed);
+                  return (
+                    <td key={speed} className="px-1">
+                      <span className="num">{affectedKm.toFixed(1)}</span> ק״מ,{' '}
+                      {recoveryHours == null ? 'לא חוזר בתוך השבוע' : <>חוזר תוך <span className="num">{recoveryHours}</span> שעות</>}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs leading-relaxed text-muted">
+        בכל תא: האורך שנפגע בתרחיש ההפרעה, והזמן עד חזרה לרגיל אחרי התיקון. הטבלה מחושבת מראש למקום הדליפה ולהנחות של ברירת המחדל, ולא משתנה עם המחוונים.
+      </p>
+    </Disclosure>
   );
 }
 

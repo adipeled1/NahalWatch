@@ -6,6 +6,7 @@ finds and writes its answers, how the repository is organised, and how to run an
 - [The app as a PWA](#the-app-as-a-pwa)
 - [Ask the papers (RAG), in depth](#ask-the-papers-rag-in-depth)
 - [Analysis and spatial simulation](#analysis-and-spatial-simulation)
+- [Which library computes what](#which-library-computes-what)
 - [Repository structure](#repository-structure)
 - [Tech stack](#tech-stack)
 - [Development and maintenance](#development-and-maintenance)
@@ -86,13 +87,13 @@ any new Hebrew terms to `src/lib/hebrewTerms.ts`. The suggested questions are th
 ## Analysis and spatial simulation
 
 **Analysis page (`/analysis`).** `npm run analysis` ([`scripts/build-analysis.mjs`](../nahalwatch-app/scripts/build-analysis.mjs))
-reads the sample history, runs the statistics in [`src/lib/stats.ts`](../nahalwatch-app/src/lib/stats.ts) and writes
+reads the sample history, runs the statistics in [`src/lib/stats/`](../nahalwatch-app/src/lib/stats) and writes
 `public/data/analysis.json`. Impossible readings (pH above 14, temperature above 45 °C, oxygen above 25 mg/l) and values ≤ 0 are dropped.
 
 | Part | Method |
 |---|---|
 | PCA | 10 chemical parameters, log10, standardized; components with an eigenvalue above 1 are kept. Fecal coliforms are left out |
-| Regions | Kruskal–Wallis on station medians, then Mann–Whitney pairs with Holm correction |
+| Regions | Kruskal–Wallis on station medians, then Mann–Whitney pairs with Holm correction. Repeated with one value per stream, because stations of one stream are not independent |
 | Spatial clustering | Moran's I, 5 nearest stations, 9,999 permutations |
 | Spring vs. autumn | Wilcoxon signed-rank, each station against itself |
 | Regression | log10 fecal coliforms on the components, season, region and year; standard errors clustered by station; cross-validated on stations left out |
@@ -104,6 +105,32 @@ The five p values are Holm-corrected together.
 60 × 7 cellular automaton: every cell is updated from its neighbors by flow, cross-stream mixing, first-order decay and a
 local source or dilution, calibrated so the measured station medians (2010 onward) stay steady. The spill level is the 95th percentile
 measured at the station. Flow speed, decay rate, spill duration and restoration are assumptions, adjustable on the page.
+
+Limits of the simulation:
+
+- The base scenario is steady by construction (calibration), so it does not validate the model.
+- The calibration compensates for the decay rate: the rate changes how far a spill travels, not the usual level.
+- Decay rates in the literature range from about 0.06 to 6 per day (Petersen & Hubbart, 2020). The default, 0.35, is a
+  cautious choice in which bacteria survive long. The page shows a sensitivity table over decay and flow speed.
+- Distances are straight lines, so real travel times are longer. Stations closer than one cell are merged.
+- The first-order upwind flow step adds some numerical diffusion.
+
+---
+
+## Which library computes what
+
+| What | Library | Where |
+|---|---|---|
+| Statistical tests, PCA, regression, Moran's I | None, our own code with the formula above each function | [`src/lib/stats/`](../nahalwatch-app/src/lib/stats) |
+| Logistic growth, Lotka–Volterra (Runge–Kutta), seasonal model | None, our own code | [`src/lib/models.ts`](../nahalwatch-app/src/lib/models.ts) |
+| Spatial simulation (cellular automaton) | None, our own code | [`src/lib/streamAutomaton.ts`](../nahalwatch-app/src/lib/streamAutomaton.ts) |
+| Independent check of the statistics | NumPy, SciPy (Python) | [`scripts/verify_stats.py`](../nahalwatch-app/scripts/verify_stats.py) |
+| Reading the spreadsheets | SheetJS (`xlsx`) | `scripts/build-data.mjs`, `scripts/build-bathing.mjs` |
+| Drawing charts (no calculation) | Recharts | `src/components/` |
+| Map | Leaflet, react-leaflet | `src/components/Map/` |
+
+`npm run verify-stats` recomputes the test statistics, the PCA eigenvalues and the regression in Python from the same input, and prints
+both results side by side. Permutation p values and the cross-validation are not repeated, because they depend on random numbers.
 
 ---
 

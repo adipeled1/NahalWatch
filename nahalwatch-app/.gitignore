@@ -44,3 +44,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# input of scripts/verify_stats.py (npm run verify-stats)
+/data/analysis-inputs.json

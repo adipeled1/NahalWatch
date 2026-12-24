@@ -23,6 +23,12 @@ describe('conclusions', () => {
     expect(tests.moran.pAdj).toBeLessThan(ALPHA);
     expect(tests.moran.r2).toBeLessThan(tests.pcs.cvR2);
   });
+  it('chemistry adds a lot to region, season and year on the same samples', () => {
+    expect(tests.pcs.cvR2).toBeGreaterThan(tests.pcs.cvR2NoPcs + 0.2);
+  });
+  it('the regions still differ with one value per stream', () => {
+    expect(tests.region.perStream.p).toBeLessThan(ALPHA);
+  });
   it('autumn is more polluted than spring', () => {
     expect(tests.season.pAdj).toBeLessThan(ALPHA);
     expect(tests.season.ratio).toBeGreaterThan(1);

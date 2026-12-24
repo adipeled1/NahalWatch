@@ -4,7 +4,7 @@
 
 # NahalWatch
 
-### Is the stream safe to swim in today?
+### What was in the water at the last test?
 
 A traffic-light map of Israel's bathing sites and streams, built from 30 years of official samples.<br/>
 Every warning names the parameter, the measured value and the official limit it crossed.
@@ -14,7 +14,7 @@ Every warning names the parameter, the measured value and the official limit it 
 [![Status](https://img.shields.io/badge/status-student_project_·_live-2ea44f?style=flat-square)](https://nahal-watch.vercel.app)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![PWA](https://img.shields.io/badge/PWA-installable_·_offline-5A0FC8?style=flat-square&logo=pwa&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-98_tests-6E9F18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-114_tests-6E9F18?style=flat-square&logo=vitest&logoColor=white)
 
 <br/>
 
@@ -35,7 +35,7 @@ Every warning names the parameter, the measured value and the official limit it 
 ## What it does
 
 NahalWatch is a public, no-login web app that answers one question for hikers and families in Israel:
-**can I go into the water at this stream today?** It turns two official datasets into a green / amber / red map:
+**what did the latest official sample find in this stream, and was it within the limits?** It turns two official datasets into a green / amber / red map:
 **26 bathing sites** tested by the Ministry of Health (2019–2026), and **6,545 field and lab samples from 214 monitoring
 stations** (1995–2025).
 
@@ -43,10 +43,10 @@ stations** (1995–2025).
 - **Bathing-site pages** — the last test against the 400 limit, how often the site was over it, which months are cleaner, and a history chart since 2019. The wording is about the day of the test, with a warning when it is over a month old.
 - **Streams list** — the bathing sites, every station grouped by stream, or the most recent samples.
 - **"Why is it red?"** — every amber or red station lists each exceeded parameter, its measured value, the official limit and its source, e.g. *"Fecal coliforms: 950 cfu/100 ml, above the 400 limit (Ministry of Health)"*.
-- **Station pages** — the answer first, then a 3-day bacteria forecast, the latest lab values, a history chart with the limits drawn in, and navigation with Waze.
-- **Ecological models** — logistic growth, a Lotka–Volterra bacteria/grazer simulator, monthly seasonality, and a "model vs. field" backtest on real data.
+- **Station pages** — the verdict of the latest sample first, then the typical bacteria level for the month (or a 3-day forecast, when there is a sample from the last two weeks), the latest lab values, a history chart with the limits drawn in, and navigation with Waze.
+- **Ecological models** — logistic growth, an illustrative Lotka–Volterra bacteria/grazer simulator, monthly seasonality, and a "model vs. field" backtest that is compared with a constant guess.
 - **Data analysis** — a dashboard by region, PCA with a biplot, five statistical tests and a regression model, computed from the full dataset.
-- **Spatial simulation** — a cellular automaton of bacteria moving down a stream, in three scenarios: baseline, sewage spill and recovery. Low concentrations are blue and the spill is brown.
+- **Spatial simulation** — a cellular automaton of bacteria moving down a stream, in three scenarios: baseline, sewage spill and recovery, with a sensitivity table. Low concentrations are blue and the spill is brown.
 - **Ask the papers** — a chat that answers research questions from five scientific papers, with the exact quotes, page links and APA citations.
 - **Installs on a phone** — Safari: Share → *Add to Home Screen*; Chrome: ⋮ → *Install app*. Keeps working with weak reception.
 
@@ -54,7 +54,8 @@ stations** (1995–2025).
 
 | Color | When |
 |---|---|
-| 🟢 **Green** | Every measured parameter is within the official limits |
+| 🟢 **Green** | Every measured parameter is within the official limits, in a sample from the last 180 days |
+| ⚪ **Gray** | Fecal coliforms were not measured, **or** the sample was good but is too old to say anything about today |
 | 🟡 **Amber** | Fecal coliforms 200–400 /100 ml, **or** a parameter above the Inbar *monthly-average* value |
 | 🔴 **Red** | Fecal coliforms above 400 /100 ml, **or** a parameter above the Inbar *maximum* value, **or** dissolved oxygen below 3 mg/l / pH outside 7–8.5 |
 
@@ -85,6 +86,9 @@ it also writes a short answer from those quotes only, citing them as [1], [2].
 
 How the search and the written answers work, step by step: [technical guide](documentation/technical-guide.md#ask-the-papers-rag-in-depth).
 
+Written answers are optional and need a Gemini key. Setup, the repository structure and the tech stack are in the
+[technical guide](documentation/technical-guide.md).
+
 ## Data
 
 | Data | Source | Updated |
@@ -106,19 +110,6 @@ They are a separate layer: the forecast, PCA and statistical tests use the monit
 2. On Windows, double-click `nahalwatch-app/update-data.bat`; anywhere else, run `npm run update-data` in `nahalwatch-app/`.
    It rebuilds all the site's data and runs the tests.
 3. Commit and publish. A new bathing site also needs its location added by hand: the script prints which one.
-
-## Run it locally
-
-```bash
-cd nahalwatch-app
-npm install
-npm run dev        # http://localhost:3000
-npm run verify     # lint + tests + production build
-npm run update-data  # rebuild the data after replacing a spreadsheet
-```
-
-Written answers in "Ask the papers" are optional and need a Gemini key. Setup, the
-repository structure and the tech stack are in the [technical guide](documentation/technical-guide.md).
 
 ## Team and course
 

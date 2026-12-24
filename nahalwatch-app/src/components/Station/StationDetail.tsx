@@ -11,8 +11,8 @@ import { assess, exceedances, fmt, type Assessment } from '@/lib/quality';
 import type { SafeCandidate } from '@/lib/alternatives';
 import type { Station } from '@/lib/types';
 import { Card, CardHeader, Disclosure } from '@/components/ui/Card';
-import { FindingList, statusTone } from '@/components/ui/Status';
-import { ForecastAndAlternative, LatestSampleAge, StationHistory } from './StationLive';
+import { FindingList } from '@/components/ui/Status';
+import { AnswerCard, ForecastAndAlternative, LatestSampleAge, StationHistory } from './StationLive';
 
 /** Sample days are calendar days: format them in UTC so the date never shifts with the server's zone. */
 const dateFmt = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -24,7 +24,6 @@ const MAX_TILES = 6;
 
 export default function StationDetail({ station, candidates }: { station: Station; candidates: SafeCandidate[] }) {
   const a = assess(station.latest);
-  const tone = statusTone(a.status);
   const issues = exceedances(a);
 
   return (
@@ -40,13 +39,7 @@ export default function StationDetail({ station, candidates }: { station: Statio
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.1fr_1fr]">
         {/* Answer card */}
-        <Card className={`border-2 ${tone.border}`}>
-          <div className={`rounded-t-2xl px-5 py-4 ${tone.bg}`}>
-            <div className={`flex items-center gap-2 text-base font-bold ${tone.text}`}>
-              <tone.Icon className="size-6" aria-hidden />{a.headline}
-            </div>
-            <p className="mt-1 text-sm">{a.familyAnswer}</p>
-          </div>
+        <AnswerCard assessment={a} day={station.latest.d}>
           <div className="flex flex-col gap-3 p-5">
             {issues.length > 0 && (
               <div>
@@ -65,7 +58,7 @@ export default function StationDetail({ station, candidates }: { station: Statio
               {station.approxLocation && <span className="text-xs font-normal text-faint">(מיקום משוער)</span>}
             </a>
           </div>
-        </Card>
+        </AnswerCard>
 
         <ForecastAndAlternative
           station={{ latest: station.latest, fcoliMonthly: station.fcoliMonthly }}

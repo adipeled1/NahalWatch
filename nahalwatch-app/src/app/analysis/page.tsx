@@ -122,6 +122,7 @@ function TestsCard() {
           חציון התחנות: צפון <N>{fmt(Math.round(g.north.median))}</N>, מרכז <N>{fmt(Math.round(g.center.median))}</N>, דרום <N>{fmt(Math.round(g.south.median))}</N> ל-100 מ״ל.
           {' '}{sigPairs.length ? <>הבדל מובהק בין הזוגות: {sigPairs.map((x) => `${REG[x.a]}–${REG[x.b]}`).join(', ')}.</> : 'אף זוג אזורים לא נבדל באופן מובהק.'}
           {' '}בדרום יש רק <N>{g.south.n}</N> תחנות, ולכן קשה להסיק עליו.
+          {' '}המבחן מניח תחנות בלתי תלויות, אבל תחנות באותו נחל דומות. כשלוקחים ערך אחד לכל נחל (<N>n = {T.region.perStream.n}</N>) {T.region.perStream.p < ALPHA ? 'ההבדל עדיין מובהק, אבל חלש יותר' : 'ההבדל כבר לא מובהק'} (<N>{fmtP(T.region.perStream.p)}</N>, לפני תיקון).
         </TestResult>
         <TestResult
           title="דמיון בין תחנות קרובות"
@@ -207,11 +208,14 @@ function ConclusionsCard() {
       <div className="px-4 pb-4 text-sm leading-relaxed">
         <ul className="flex list-disc flex-col gap-1.5 ps-4">
           <li>הגורם שקשור הכי חזק לחיידקים הוא עומס הביוב: כל עלייה של יחידה ב-<N>PC1</N> מתאימה לפי <N>{(10 ** pc1.b).toFixed(1)}</N> קוליפורמים צואתיים.</li>
-          <li>לזיהום יש דפוס מרחבי, אבל מיקום לבדו לא מספיק כדי לנבא תחנה. ההרכב הכימי של המים מנבא הרבה יותר טוב.</li>
+          <li>לזיהום יש דפוס מרחבי, אבל מיקום לבדו לא מספיק כדי לנבא תחנה. על אותן דגימות, מודל של אזור, עונה ושנה מנבא <N>{pct(T.pcs.cvR2NoPcs)}</N> מהשונות, ועם ההרכב הכימי <N>{pct(T.pcs.cvR2)}</N>.</li>
           <li>הסתיו, בסוף העונה היבשה, מזוהם יותר מהאביב באותן תחנות.</li>
         </ul>
         <p className="mt-3">
           איך זיהום כזה נע במורד הנחל, ומה קורה אחרי שמתקנים את המקור? <Link href="/models#simulation" className="font-semibold text-accent underline">לסימולציה המרחבית</Link>
+        </p>
+        <p className="mt-3 text-xs text-muted">
+          איך חושב: כל המבחנים, ה-PCA והרגרסיה הם קוד שלנו, בלי ספרייה סטטיסטית, והתוצאות נבדקו מול <bdi>SciPy</bdi> ו-<bdi>NumPy</bdi>. <Link href="/about#libraries" className="font-semibold text-accent underline">פירוט הספריות</Link>
         </p>
         <p className="mt-3 text-xs text-muted">
           ניקוי הנתונים: <N>{ANALYSIS.dropped}</N> ערכים הוצאו, כי הם בלתי אפשריים (למשל חומציות מעל 14) או שאי אפשר לחשב להם לוגריתם (אפס ומטה).

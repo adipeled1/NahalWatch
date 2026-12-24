@@ -35,7 +35,7 @@ traffic-light status colors).
 ```
 
 ## Content sources
-- Research questions, functional and non-functional requirements: `HW1_NahalWatch.docx` (sections 5 and 8).
+- Research questions, functional and non-functional requirements: `HW1_EcoCoders.docx` (sections 5 and 8).
 - Numbers: computed by `build_poster.py` from `nahalwatch-app/public/data` (stations, series, meta, papers).
 - Screens: `poster/assets/phone-*.png`, 390×844 at 3×, light mode, from the current build of the app.
 - QR: `poster/assets/qr-github.png` → https://github.com/adipeled1/NahalWatch.

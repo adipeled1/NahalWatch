@@ -4,6 +4,7 @@
  */
 import bathingJson from '../../public/data/bathing.json';
 import { FCOLI_RULE, assess, type Status } from './quality';
+import { median } from './stats/basics';
 import type { BathingSite, Sample } from './types';
 
 export const BATHING_SITES = bathingJson as unknown as BathingSite[];
@@ -42,9 +43,7 @@ export function monthlyOverLimit(samples: Sample[]) {
 
 /** Median result; an uncounted one sorts as the highest. */
 export function medianFcoli(samples: Sample[]): number {
-  const v = samples.map((s) => s.v.Fcoli ?? Infinity).sort((a, b) => a - b);
-  const mid = v.length >> 1;
-  return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
+  return median(samples.map((sample) => sample.v.Fcoli ?? Infinity));
 }
 
 const lats = BATHING_SITES.map((s) => s.lat);

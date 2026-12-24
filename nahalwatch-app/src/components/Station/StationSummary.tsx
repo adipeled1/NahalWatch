@@ -1,11 +1,11 @@
 'use client';
 import Link from 'next/link';
 import { CalendarClock, ChevronLeft, MapPin, Navigation, X } from 'lucide-react';
-import { forecastFcoli } from '@/lib/models';
+import { forecastFcoli, typicalLevel } from '@/lib/models';
 import { STALE_DAYS, ageLabel, exceedances, fmt } from '@/lib/quality';
 import { nearestSafe, type RatedStation } from '@/lib/stations';
 import { FindingList, statusTone } from '@/components/ui/Status';
-import { ForecastLine } from './ForecastStrip';
+import { ForecastLine, TypicalLevelText } from './ForecastStrip';
 
 const dateFmt = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -29,6 +29,7 @@ export default function StationSummary({
   const issues = exceedances(a);
   const fcoli = a.findings.find((f) => f.key === 'Fcoli' || f.key === 'Ecoli');
   const forecast = forecastFcoli(station);
+  const typical = forecast ? null : typicalLevel(station, new Date());
   const alt = a.status === 'danger' || a.status === 'caution' ? nearestSafe(station, all) : null;
 
   return (
@@ -76,6 +77,7 @@ export default function StationSummary({
       </div>
 
       {forecast && <ForecastLine forecast={forecast} status={a.status} />}
+      {typical && <TypicalLevelText typical={typical} />}
 
       {alt && (
         <button

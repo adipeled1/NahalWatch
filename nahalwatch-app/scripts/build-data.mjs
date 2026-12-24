@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import XLSX from 'xlsx';
 import { fileURLToPath } from 'node:url';
+import { median } from '../src/lib/stats/basics.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW_DIR = path.join(ROOT, 'data', 'raw');
@@ -126,12 +127,6 @@ const anchorOf = (s) => {
 };
 
 const regionOf = (lat) => (lat >= 32.48 ? 'north' : lat >= 31.6 ? 'center' : 'south');
-const median = (xs) => {
-  if (!xs.length) return null;
-  const s = [...xs].sort((a, b) => a - b);
-  const m = Math.floor(s.length / 2);
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-};
 
 fs.rmSync(path.join(OUT_DIR, 'series'), { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT_DIR, 'series'), { recursive: true });
@@ -157,7 +152,7 @@ for (const g of groups.values()) {
   // Monthly medians of fecal coliforms — the "seasonal baseline" the forecast model converges to.
   const byMonth = Array.from({ length: 12 }, () => []);
   for (const s of g.samples) if (s.v.Fcoli != null) byMonth[Number(s.d.slice(5, 7)) - 1].push(s.v.Fcoli);
-  const fcoliMonthly = byMonth.map((xs) => median(xs));
+  const fcoliMonthly = byMonth.map((values) => (values.length ? median(values) : null));
 
   const latest = g.samples[g.samples.length - 1];
   stations.push({

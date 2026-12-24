@@ -5,7 +5,9 @@ import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, ReferenceL
 import { Bug, CalendarRange, GitCompareArrows, Sprout } from 'lucide-react';
 import { STATIONS, STATION_BY_ID } from '@/lib/stationIndex';
 import { useSeries } from '@/hooks/useSeries';
-import { backtestSeasonal, hasModelHistory, logisticSeries, lotkaVolterra, seasonalK } from '@/lib/models';
+import {
+  FORECAST_RATE, backtestSeasonal, hasModelHistory, logisticSeries, lotkaVolterra, lotkaVolterraEquilibrium, typicalLevel,
+} from '@/lib/models';
 import { FCOLI_RULE, fmt, severityOf } from '@/lib/quality';
 import { useNow } from '@/hooks/useNow';
 import { Card, CardHeader, PageHeader, Stat } from '@/components/ui/Card';
@@ -52,7 +54,7 @@ export default function ModelsLab() {
     <div className="flex flex-col gap-4">
       <PageHeader
         title="מעבדת מודלים אקולוגיים"
-        subtitle="מריצים מודלים מקובלים באקולוגיה על נתוני אמת מהנחלים, ובודקים עד כמה התחזית פוגשת את המציאות."
+        subtitle="מריצים מודלים מקובלים באקולוגיה ובודקים עד כמה הם מתאימים למה שנמדד בנחלים."
       >
         <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
           תחנה
@@ -88,21 +90,24 @@ export default function ModelsLab() {
 
 function LogisticCard({ stationId, now }: { stationId: string; now: Date }) {
   const s = STATION_BY_ID[stationId];
-  const k0 = Math.round(seasonalK(s, now) ?? 500);
+  const k0 = Math.round(typicalLevel(s, now)?.value ?? 500);
   const n00 = Math.round(s.latest.v.Fcoli ?? 50);
   const [n0, setN0] = useState(Math.max(1, n00));
   const [k, setK] = useState(Math.max(1, k0));
-  const [r, setR] = useState(0.35);
+  const [r, setR] = useState(FORECAST_RATE);
   const data = useMemo(() => logisticSeries(n0, r, k, 14), [n0, r, k]);
   const day = data.find((d) => Math.abs(d.value - k) / k < 0.05)?.t;
 
   return (
     <Card>
-      <CardHeader icon={<Sprout className="size-4" />} title="מודל גידול לוגיסטי" subtitle="dN/dt = r·N·(1 − N/K) · התחזית שמוצגת בכל כרטיס נחל" />
+      <CardHeader icon={<Sprout className="size-4" />} title="מודל גידול לוגיסטי" subtitle="dN/dt = r·N·(1 − N/K) · חזרה לרמה הרגילה אחרי מדידה חריגה" />
       <div className="flex flex-col gap-3 px-4 pb-4">
         <p className="text-xs leading-relaxed text-muted">
-          אוכלוסיית החיידקים (N) נעה מהערך שנמדד לאחרונה אל &quot;כושר הנשיאה&quot; העונתי של הנחל (K) — החציון ההיסטורי של אותו חודש.
-          r קובע כמה מהר זה קורה (קצב התרבות/תמותה ביום).
+          העקומה מתחילה במדידה האחרונה (N₀) ומתקרבת אל K. r קובע כמה מהר, ביחידות של 1 ליום.
+        </p>
+        <p className="rounded-lg bg-surface-2 p-2.5 text-xs leading-relaxed text-muted">
+          <b className="text-fg">מגבלה:</b> באקולוגיה K הוא כושר הנשיאה, כלומר האוכלוסייה הגדולה ביותר שהסביבה יכולה לקיים. חיידקים צואתיים כמעט לא מתרבים בנחל: הם מגיעים עם ביוב ורובם דועכים.
+          אין לנו דרך למדוד K אמיתי, ולכן K כאן הוא הרמה האופיינית לחודש (חציון המדידות). זו המחשה של חזרה לרמה הרגילה, וגם r הוא הנחה שלנו.
         </p>
         <div className="h-52" dir="ltr">
           <ResponsiveContainer>
@@ -137,7 +142,8 @@ function LogisticCard({ stationId, now }: { stationId: string; now: Date }) {
 }
 
 function SeasonCard({ monthly }: { monthly: (number | null)[] }) {
-  const data = MONTHS.map((m, i) => ({ m, v: monthly[i] ?? 0, has: monthly[i] != null }));
+  const data = MONTHS.map((m, i) => ({ m, v: monthly[i] ?? null }));
+  const missing = data.filter((d) => d.v == null).map((d) => d.m);
   const color = (v: number) => {
     const sev = severityOf('Fcoli', v);
     return sev === 'danger' ? 'var(--danger)' : sev === 'caution' ? 'var(--caution)' : 'var(--safe)';
@@ -154,13 +160,13 @@ function SeasonCard({ monthly }: { monthly: (number | null)[] }) {
               <YAxis stroke="var(--faint)" fontSize={12} width={48} tickFormatter={(v) => fmt(v)} />
               <Tooltip {...TOOLTIP} cursor={BAR_CURSOR} formatter={(v) => [fmt(Number(v)), 'חציון cfu/100ml']} />
               <Bar dataKey="v" radius={[6, 6, 0, 0]}>
-                {data.map((d) => <Cell key={d.m} fill={d.has ? color(d.v) : 'var(--border)'} />)}
+                {data.map((d) => <Cell key={d.m} fill={d.v == null ? 'none' : color(d.v)} />)}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
         <p className="mt-2 text-xs leading-relaxed text-muted">
-          שאלת המחקר: כיצד משפיעים שינויי טמפרטורה וספיקה לאורך השנה על הזיהום המיקרוביאלי? עמודה גבוהה = חודש שבו הנחל מזוהם יותר בדרך כלל.
+          עמודה גבוהה היא חודש שבו הנחל מזוהם יותר בדרך כלל. {missing.length > 0 && <>אין מדידות בחודשים: {missing.join(', ')}.</>}
         </p>
       </div>
     </Card>
@@ -175,7 +181,7 @@ function BacktestCard({ stationId }: { stationId: string }) {
 
   return (
     <Card>
-      <CardHeader icon={<GitCompareArrows className="size-4" />} title="מודל מול שטח" subtitle="כל דגימה אמיתית מול תחזית המודל העונתי שנבנה משנים אחרות בלבד (leave-one-year-out)" />
+      <CardHeader icon={<GitCompareArrows className="size-4" />} title="מודל מול שטח" subtitle="כל דגימה מול חציון אותו חודש בשנים אחרות. נבדקת הרמה העונתית, ולא העקומה הלוגיסטית" />
       <div className="px-4 pb-4">
         {error ? (
           <LoadError onRetry={retry} className="h-56" />
@@ -183,9 +189,10 @@ function BacktestCard({ stationId }: { stationId: string }) {
           <div className="grid h-56 place-items-center text-sm text-muted">טוען נתונים…</div>
         ) : (
           <>
-            <div className="mb-3 grid grid-cols-3 gap-2">
+            <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
               <Stat label="דגימות שנבדקו" value={<span className="num">{result.pairs.length}</span>} />
-              <Stat label="צבע רמזור נכון" value={<span className="num">{result.accuracy == null ? '—' : `${Math.round(result.accuracy * 100)}%`}</span>} tone="safe" />
+              <Stat label="צבע רמזור נכון" value={<span className="num">{result.accuracy == null ? '—' : `${Math.round(result.accuracy * 100)}%`}</span>} />
+              <Stat label="לשם השוואה: ניחוש קבוע" value={<span className="num">{result.baselineAccuracy == null ? '—' : `${Math.round(result.baselineAccuracy * 100)}%`}</span>} hint="תמיד הצבע הנפוץ בתחנה" />
               <Stat label="בטווח פי 3" value={<span className="num">{result.pairs.length ? `${Math.round((within / result.pairs.length) * 100)}%` : '—'}</span>} tone="water" />
             </div>
             <div className="h-60" dir="ltr">
@@ -203,7 +210,10 @@ function BacktestCard({ stationId }: { stationId: string }) {
               </ResponsiveContainer>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-muted">
-              המודל העונתי תופס את הרמה הרגילה של הנחל, אבל מפספס קפיצות פתאומיות — לכן כל דגימה חדשה חשובה יותר מהתחזית.
+              {result.accuracy != null && result.baselineAccuracy != null && (result.accuracy > result.baselineAccuracy
+                ? 'בתחנה הזו המודל העונתי מדויק יותר מניחוש קבוע. '
+                : 'בתחנה הזו המודל העונתי לא מדויק יותר מניחוש קבוע, כלומר החודש לבדו לא מספיק כדי לנבא את הצבע. ')}
+              המודל מפספס קפיצות פתאומיות, ולכן דגימה חדשה חשובה יותר ממנו.
             </p>
           </>
         )}
@@ -213,15 +223,16 @@ function BacktestCard({ stationId }: { stationId: string }) {
 }
 
 function LotkaVolterraCard() {
-  const [alpha, setAlpha] = useState(1.0);
-  const [beta, setBeta] = useState(0.1);
-  const [delta, setDelta] = useState(0.075);
-  const [gamma, setGamma] = useState(1.5);
-  const data = useMemo(() => lotkaVolterra({ alpha, beta, delta, gamma, b0: 10, p0: 5, days: 30 }), [alpha, beta, delta, gamma]);
+  const [r, setR] = useState(1.0);
+  const [a, setA] = useState(0.1);
+  const [b, setB] = useState(0.75);
+  const [d, setD] = useState(1.5);
+  const data = useMemo(() => lotkaVolterra({ r, a, b, d, initialPrey: 10, initialPredator: 5, days: 30 }), [r, a, b, d]);
+  const equilibrium = lotkaVolterraEquilibrium({ r, a, b, d });
 
   return (
     <Card>
-      <CardHeader icon={<Bug className="size-4" />} title="מודל לוטקה–וולטרה: חיידקים וטורפיהם" subtitle="dB/dt = αB − βBP · dP/dt = δBP − γP" />
+      <CardHeader icon={<Bug className="size-4" />} title="מודל לוטקה–וולטרה: חיידקים וטורפיהם" subtitle={<span className="num inline-block">dB/dt = r·B − a·B·P , dP/dt = b·a·B·P − d·P</span>} />
       <div className="grid gap-4 px-4 pb-4 lg:grid-cols-[1fr_260px]">
         <div>
           <div className="h-60" dir="ltr">
@@ -238,16 +249,20 @@ function LotkaVolterraCard() {
             </ResponsiveContainer>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted">
-            בנחל, חד-תאיים (פרוטוזואה) &quot;רועים&quot; חיידקים. כשיש הרבה חיידקים — הטורפים מתרבים ומורידים אותם, ואז הטורפים עצמם מתמעטים. זה המחזור שמסביר למה רמות החיידקים תנודתיות גם בלי זיהום חדש.
+            בנחל, חד-תאיים (פרוטוזואה) &quot;רועים&quot; חיידקים. כשיש הרבה חיידקים — הטורפים מתרבים ומורידים אותם, ואז הטורפים עצמם מתמעטים.
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-muted">
+            <b className="text-fg">המחשה בלבד:</b> אין לנו מדידות של פרוטוזואה, ולכן הפרמטרים כלליים והציר האנכי הוא ביחידות יחסיות. המודל לא מוכיח שתנודות בנחל נגרמות מטריפה.
+            גם בספרות הממצאים חלוקים: לפי <bdi>Rochelle-Newall et al. (2015)</bdi>, בחלק מהמחקרים לטריפה הייתה השפעה משמעותית, ובאתר אחד לא נמצאה השפעה מובהקת על <bdi>E. coli</bdi>.
           </p>
         </div>
         <div className="flex flex-col gap-3">
-          <Slider label="α — התרבות חיידקים" value={alpha} min={0.2} max={2} step={0.05} onChange={setAlpha} display={alpha.toFixed(2)} />
-          <Slider label="β — קצב רעייה" value={beta} min={0.02} max={0.3} step={0.005} onChange={setBeta} display={beta.toFixed(3)} />
-          <Slider label="δ — יעילות הטורף" value={delta} min={0.01} max={0.2} step={0.005} onChange={setDelta} display={delta.toFixed(3)} />
-          <Slider label="γ — תמותת הטורף" value={gamma} min={0.2} max={3} step={0.05} onChange={setGamma} display={gamma.toFixed(2)} />
+          <Slider label="קצב הגידול של החיידקים, r (ליום)" value={r} min={0.2} max={2} step={0.05} onChange={setR} display={r.toFixed(2)} />
+          <Slider label="קצב הטריפה, a (ליום, לכל טורף)" value={a} min={0.02} max={0.3} step={0.005} onChange={setA} display={a.toFixed(3)} />
+          <Slider label="יעילות הטורף, b (חלק מהטרף שהופך לטורפים)" value={b} min={0.1} max={1} step={0.05} onChange={setB} display={b.toFixed(2)} />
+          <Slider label="תמותת הטורף, d (ליום)" value={d} min={0.2} max={3} step={0.05} onChange={setD} display={d.toFixed(2)} />
           <p className="rounded-lg bg-surface-2 p-2.5 text-xs text-muted">
-            נקודת שיווי משקל: B* = γ/δ = <b className="num text-fg">{(gamma / delta).toFixed(1)}</b>, P* = α/β = <b className="num text-fg">{(alpha / beta).toFixed(1)}</b>
+            נקודת שיווי משקל: <span className="num inline-block">B* = d/(a·b) = <b className="text-fg">{equilibrium.prey.toFixed(1)}</b></span>, <span className="num inline-block">P* = r/a = <b className="text-fg">{equilibrium.predator.toFixed(1)}</b></span>
           </p>
         </div>
       </div>

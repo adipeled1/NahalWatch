@@ -47,7 +47,8 @@ export const RULES: Rule[] = [
   { key: 'BODt', source: 'inbar', cautionAbove: 10, dangerAbove: 15 },
   { key: 'CODt', source: 'inbar', cautionAbove: 70, dangerAbove: 100 },
   { key: 'TSS105', source: 'inbar', cautionAbove: 10, dangerAbove: 15 },
-  // The schedule limits ammonia nitrogen; the lab column is NH4 and is compared as reported.
+  // The schedule limits ammonia as nitrogen. In the file nitrate and nitrite are clearly reported as
+  // nitrogen (TKN + NO3 + NO2 = Ntot), so we read the NH4 column the same way and compare it as is.
   { key: 'NH4', source: 'inbar', cautionAbove: 1.5, dangerAbove: 2.5 },
   { key: 'Ntot', source: 'inbar', cautionAbove: 10, dangerAbove: 15 },
   { key: 'Ptot', source: 'inbar', cautionAbove: 1, dangerAbove: 2 },
@@ -144,18 +145,47 @@ function evaluate(rule: Rule, value: number, qualifier?: string): Finding {
 
 const RANK: Record<Severity, number> = { danger: 2, caution: 1, ok: 0 };
 
-const HEADLINE: Record<Status, string> = {
-  safe: 'כל המדדים בתקן',
-  caution: 'חשד — יש חריגה מהתקן',
-  danger: 'אזהרה: לא להיכנס למים',
-  unknown: 'אין מדידת קוליפורמים',
-};
-const ANSWER: Record<Status, string> = {
-  safe: 'אפשר להיכנס למים. כל המדדים שנבדקו בדגימה האחרונה בתוך הערכים הרשמיים.',
-  caution: 'יש מדדים מעל היעד הרשמי — הפירוט למטה. מומלץ להיזהר ולא לבלוע מים.',
-  danger: 'לא להיכנס למים. יש מדדים מעל הערך המרבי הרשמי, והכניסה עלולה להיות מסוכנת.',
-  unknown: 'בדגימה האחרונה לא נמדדו קוליפורמים צואתיים, ולכן אי אפשר לקבוע אם בטוח להיכנס.',
-};
+/**
+ * The verdict in words. It always speaks about the latest sample, in the past tense: a sample says what
+ * was in the water on that day, not what is there now.
+ */
+function describe(status: Status, findings: Finding[]): { headline: string; familyAnswer: string } {
+  if (status === 'safe') {
+    return {
+      headline: 'בדגימה האחרונה: כל המדדים בתקן',
+      familyAnswer: 'כל המדדים שנבדקו היו בתוך הערכים הרשמיים. לפני כניסה למים בדקו גם את השילוט במקום.',
+    };
+  }
+  if (status === 'unknown') {
+    return {
+      headline: 'אין מדידת קוליפורמים',
+      familyAnswer: 'בדגימה האחרונה לא נמדדו קוליפורמים צואתיים, ולכן אי אפשר לקבוע אם היה בטוח להיכנס.',
+    };
+  }
+  if (status === 'caution') {
+    return {
+      headline: 'חשד: בדגימה האחרונה הייתה חריגה',
+      familyAnswer: 'נמדדו ערכים מעל היעד הרשמי. הפירוט למטה. מומלץ להיזהר ולא לבלוע מים.',
+    };
+  }
+
+  // Red. Only the fecal-coliform limit is a bathing limit. The others come from the Inbar regulations,
+  // which set the quality of treated wastewater released to streams, so the wording must not claim more.
+  const fcoli = findings.find((finding) => finding.key === 'Fcoli');
+  if (fcoli?.severity === 'danger') {
+    return {
+      headline: 'אזהרה: לא להיכנס למים',
+      familyAnswer: 'בדגימה האחרונה הקוליפורמים הצואתיים היו מעל סף הרחצה, והכניסה עלולה להיות מסוכנת.',
+    };
+  }
+  const bacteria = fcoli
+    ? 'הקוליפורמים הצואתיים עצמם לא עברו את סף הרחצה.'
+    : 'קוליפורמים צואתיים לא נמדדו, ולכן הסיכון ברחצה לא ידוע.';
+  return {
+    headline: 'אזהרה: איכות המים חרגה מהתקן',
+    familyAnswer: `בדגימה האחרונה נמדדו ערכים מחוץ לתקנות ענבר, שקובעות איכות מים לנחל ולא לרחצה. ${bacteria} מומלץ לא להיכנס.`,
+  };
+}
 
 export function assess(sample: Sample | undefined | null): Assessment {
   if (!sample) {
@@ -171,7 +201,21 @@ export function assess(sample: Sample | undefined | null): Assessment {
   else if (sample.v.Fcoli == null) status = 'unknown';
   else status = 'safe';
 
-  return { status, findings, headline: HEADLINE[status], familyAnswer: ANSWER[status] };
+  return { status, findings, ...describe(status, findings) };
+}
+
+/**
+ * The assessment as shown to the user, who asks about today. An old good sample does not prove that the
+ * water is good now, so green turns gray after STALE_DAYS. An old bad sample stays a warning.
+ */
+export function assessForToday(assessment: Assessment, ageDays: number): Assessment {
+  if (assessment.status !== 'safe' || ageDays <= STALE_DAYS) return assessment;
+  return {
+    ...assessment,
+    status: 'unknown',
+    headline: 'המצב היום לא ידוע',
+    familyAnswer: 'בדגימה האחרונה כל המדדים שנבדקו היו בתקן, אבל היא ישנה ואי אפשר ללמוד ממנה על המים היום.',
+  };
 }
 
 /** Findings that crossed a limit — what the red/amber card spells out. */
@@ -181,7 +225,7 @@ export const STATUS_LABEL: Record<Status, string> = {
   safe: 'בתקן',
   caution: 'חשוד',
   danger: 'אזהרה',
-  unknown: 'אין נתונים',
+  unknown: 'לא ידוע',
 };
 
 /** Severity of one reading against its official rule ('ok' when the parameter has no rule). */

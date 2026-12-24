@@ -1,6 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { median } from '@/lib/stats/basics';
 import { PARAMS, paramInfo } from '@/lib/params';
 import { RULES, fmt } from '@/lib/quality';
 import type { Sample } from '@/lib/types';
@@ -69,7 +70,7 @@ export function HistoryChart({ samples, expert }: { samples: Sample[]; expert: b
   // Bathing sites have 100+ tests: straight, thinner lines and small dots keep them readable.
   const dense = data.length > 60;
   const values = data.map((d) => d.raw);
-  const avg = values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+  const middle = values.length ? median(values) : 0; // not the mean: one spill would dominate it
   const max = values.length ? Math.max(...values) : 0;
 
   return (
@@ -147,7 +148,7 @@ export function HistoryChart({ samples, expert }: { samples: Sample[]; expert: b
       </div>
       <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 px-2 text-xs text-muted">
         <span>מדידות: <b className="num text-fg">{data.length}</b></span>
-        <span>ממוצע: <b className="num text-fg">{fmt(Math.round(avg * 100) / 100)}</b> {info.unit}</span>
+        <span>חציון: <b className="num text-fg">{fmt(Math.round(middle * 100) / 100)}</b> {info.unit}</span>
         <span>מקסימום: <b className="num text-fg">{fmt(max)}</b> {info.unit}</span>
         {log && <span className="text-faint">ציר לוגריתמי</span>}
       </div>

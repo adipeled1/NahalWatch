@@ -29,7 +29,7 @@ export interface Analysis {
   seasons: { region: Region; spring: number; springN: number; autumn: number; autumnN: number }[];
   pca: { n: number; stations: number; vars: string[]; kept: number; explained: number[]; eigen: number[]; loadings: number[][]; robustness: number[]; points: PcaPoint[] };
   tests: {
-    region: { h: number; df: number; p: number; pAdj: number; epsilon2: number; n: number; groups: { region: Region; n: number; median: number }[]; pairs: { a: Region; b: Region; p: number }[] };
+    region: { h: number; df: number; p: number; pAdj: number; epsilon2: number; n: number; groups: { region: Region; n: number; median: number }[]; pairs: { a: Region; b: Region; p: number }[]; perStream: { h: number; p: number; n: number } };
     moran: { i: number; expected: number; p: number; pAdj: number; n: number; k: number; perms: number; within: number; withinP: number; medianKm: number; r2: number };
     season: { w: number; z: number; p: number; pAdj: number; n: number; rankBiserial: number; ratio: number };
     pcs: { f: number; df1: number; df2: number; p: number; pAdj: number; n: number; stations: number; r2: number; cvR2: number; cvR2NoPcs: number; coef: { name: string; b: number; se: number; t: number; p: number }[] };
@@ -37,7 +37,17 @@ export interface Analysis {
   };
   physical: { key: string; n: number; rho: number }[];
   profileFrom: number;
-  streams: { key: string; name: string; stations: ProfileStation[] }[];
+  streams: StreamProfile[];
+}
+
+/** One stream of the spatial simulation, with its sensitivity analysis. */
+export interface StreamProfile {
+  key: string;
+  name: string;
+  /** Id of the station where the spill enters by default. */
+  spillAt: string;
+  stations: ProfileStation[];
+  sensitivity: { decay: number; speed: number; affectedKm: number; recoveryHours: number | null }[];
 }
 
 export const ANALYSIS = analysisJson as unknown as Analysis;
