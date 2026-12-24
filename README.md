@@ -23,8 +23,6 @@ Every warning names the parameter, the measured value and the official limit it 
 <img src="documentation/screenshots/phone-bathing.jpg" width="200" alt="Bathing-site page: the last test against the limit, and the cleaner months" />
 &nbsp;
 <img src="documentation/screenshots/phone-station.jpg" width="200" alt="Station page: a red warning that lists every official limit crossed" />
-&nbsp;
-<img src="documentation/screenshots/phone-streams.jpg" width="200" alt="Streams tab: the bathing sites grouped by stream" />
 
 </div>
 
