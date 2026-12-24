@@ -15,6 +15,7 @@ Lotka–Volterra). Hebrew, RTL, mobile-first; installable to the home screen.
 
 ## Commands
 - `npm run data` — rebuild `public/data/*` from the spreadsheet in `data/raw/`
+- `npm run analysis` — rebuild `public/data/analysis.json` (statistics + simulation profiles); run after `npm run data`
 - `npm run icons` — regenerate PWA / iOS icons
 - `npm run papers` — rebuild `public/data/papers.json` (passages + APA) from `public/papers/*.pdf` (needs `pdftotext`)
 - `npm run dev` · `npm run build` · `npm run lint` · `npm test`
@@ -27,7 +28,7 @@ Lotka–Volterra). Hebrew, RTL, mobile-first; installable to the home screen.
 - The station page is a single view (no simple/expert toggle): answer → forecast → latest values
   (full table folded inside) → history chart → technical details (folded). Formulas, station code and
   coordinates stay folded so the page leads with the answer.
-- Mobile tabs: מפה · נחלים · מודלים · מידע. The old updates feed is the "recent samples" view of the
+- Mobile tabs: מפה · נחלים · ניתוח · מודלים · מידע. The old updates feed is the "recent samples" view of the
   streams tab (`/streams?view=recent`; `/updates` redirects there). The theme toggle stays in the header
   and "Ask the papers" stays a floating button on every screen (course requirements).
 - Green means "safe" only. UI accent (selected chip, active tab, buttons) is the blue `--accent` token.
@@ -68,6 +69,13 @@ Lotka–Volterra). Hebrew, RTL, mobile-first; installable to the home screen.
   hydration), because every page is pre-rendered at build time. Days are Israel calendar days (`lib/time.ts`).
 - Route files: `error.tsx` (page errors, shell stays up), `global-error.tsx` (root layout errors),
   `not-found.tsx`, `sitemap.ts` and `robots.ts` (use `SITE_URL` from `lib/site.ts`).
+- Analysis page (`/analysis`) and spatial simulation (`/models#simulation`): all statistics are computed at
+  build time by `scripts/build-analysis.mjs` with `src/lib/stats.ts` (no dependencies, checked against SciPy)
+  into `public/data/analysis.json`; the pages only display it. The simulation is `src/lib/streamAutomaton.ts`
+  and runs in the browser. Wording that interprets results (component names, conclusions) is guarded by
+  `src/lib/analysis.test.ts`: if it fails after new data, fix the text, not the test. Flow speed and decay rate
+  are not in the spreadsheet, so the UI must keep calling them assumptions.
+- Chart categories (regions, seasons, scenarios) use `--cat-1..3`; never the status colors.
 - Leaflet must only load via `next/dynamic({ ssr: false })` (see `MapScreen.tsx`).
 - Mobile grids use `grid-cols-1` so wide children can't push the page past the viewport.
 - Allowed external hosts are listed in the CSP in `next.config.mjs`; add new ones there.

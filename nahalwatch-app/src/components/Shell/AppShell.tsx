@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FlaskConical, Info, Map as MapIcon, Moon, Sun, Waves } from 'lucide-react';
+import { ChartScatter, FlaskConical, Info, Map as MapIcon, Moon, Sun, Waves } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { META } from '@/lib/meta';
 import { useTheme } from '@/hooks/useTheme';
@@ -11,6 +11,7 @@ import PapersChat from '@/components/PapersChat/PapersChat';
 const NAV = [
   { href: '/', label: 'מפה', Icon: MapIcon },
   { href: '/streams', label: 'נחלים', Icon: Waves },
+  { href: '/analysis', label: 'ניתוח', Icon: ChartScatter },
   { href: '/models', label: 'מודלים', Icon: FlaskConical },
   { href: '/about', label: 'מידע', Icon: Info },
 ];
@@ -85,7 +86,7 @@ export default function AppShell({ children, canWriteAnswers = false }: { childr
           className="fixed inset-x-0 bottom-0 z-[1000] pb-[env(safe-area-inset-bottom)] border-t border-border bg-surface/95 backdrop-blur-md lg:hidden"
           aria-label="ניווט ראשי"
         >
-          <ul className="grid grid-cols-4">
+          <ul className="grid grid-cols-5">
             {NAV.map(({ href, label, Icon }) => {
               const active = isActive(path, href);
               return (

@@ -9,6 +9,7 @@ import { backtestSeasonal, hasModelHistory, logisticSeries, lotkaVolterra, seaso
 import { FCOLI_RULE, fmt, severityOf } from '@/lib/quality';
 import { useNow } from '@/hooks/useNow';
 import { Card, CardHeader, PageHeader, Stat } from '@/components/ui/Card';
+import { Slider } from '@/components/ui/Slider';
 import { LoadError } from '@/components/ui/LoadError';
 import { BAR_CURSOR, LINE_CURSOR, TOOLTIP } from '@/components/ui/chartTooltip';
 
@@ -82,20 +83,6 @@ export default function ModelsLab() {
       <BacktestCard stationId={id} />
       <LotkaVolterraCard />
     </div>
-  );
-}
-
-function Slider({ label, value, min, max, step, onChange, display }: {
-  label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void; display?: string;
-}) {
-  return (
-    <label className="flex flex-col gap-1">
-      <span className="flex justify-between text-xs">
-        <span className="font-semibold text-muted">{label}</span>
-        <span className="num font-bold">{display ?? fmt(value)}</span>
-      </span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="accent-[var(--accent)]" dir="ltr" />
-    </label>
   );
 }
 

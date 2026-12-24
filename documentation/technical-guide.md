@@ -5,6 +5,7 @@ finds and writes its answers, how the repository is organised, and how to run an
 
 - [The app as a PWA](#the-app-as-a-pwa)
 - [Ask the papers (RAG), in depth](#ask-the-papers-rag-in-depth)
+- [Analysis and spatial simulation](#analysis-and-spatial-simulation)
 - [Repository structure](#repository-structure)
 - [Tech stack](#tech-stack)
 - [Development and maintenance](#development-and-maintenance)
@@ -82,6 +83,30 @@ any new Hebrew terms to `src/lib/hebrewTerms.ts`. The suggested questions are th
 
 ---
 
+## Analysis and spatial simulation
+
+**Analysis page (`/analysis`).** `npm run analysis` ([`scripts/build-analysis.mjs`](../nahalwatch-app/scripts/build-analysis.mjs))
+reads the sample history, runs the statistics in [`src/lib/stats.ts`](../nahalwatch-app/src/lib/stats.ts) and writes
+`public/data/analysis.json`. Impossible readings (pH above 14, temperature above 45 °C, oxygen above 25 mg/l) and values ≤ 0 are dropped.
+
+| Part | Method |
+|---|---|
+| PCA | 10 chemical parameters, log10, standardized; components with an eigenvalue above 1 are kept. Fecal coliforms are left out |
+| Regions | Kruskal–Wallis on station medians, then Mann–Whitney pairs with Holm correction |
+| Spatial clustering | Moran's I, 5 nearest stations, 9,999 permutations |
+| Spring vs. autumn | Wilcoxon signed-rank, each station against itself |
+| Regression | log10 fecal coliforms on the components, season, region and year; standard errors clustered by station; cross-validated on stations left out |
+| Traffic light by region | Chi-square with a permutation p value |
+
+The five p values are Holm-corrected together.
+
+**Spatial simulation (`/models#simulation`).** [`src/lib/streamAutomaton.ts`](../nahalwatch-app/src/lib/streamAutomaton.ts) is a
+60 × 7 cellular automaton: every cell is updated from its neighbors by flow, cross-stream mixing, first-order decay and a
+local source or dilution, calibrated so the measured station medians (2010 onward) stay steady. The spill level is the 95th percentile
+measured at the station. Flow speed, decay rate, spill duration and restoration are assumptions, adjustable on the page.
+
+---
+
 ## Repository structure
 
 ```
@@ -99,9 +124,9 @@ NahalWatch/
     │   ├── papers/                  — the five research papers (PDF) for "Ask the papers"
     │   └── sw.js                    — service worker (offline)
     └── src/
-        ├── app/                     — pages: map, streams (+ recent samples), station, models, about; api/ask (RAG);
+        ├── app/                     — pages: map, streams (+ recent samples), station, analysis, models, about; api/ask (RAG);
         │                              error / not-found pages, sitemap.xml, robots.txt
-        ├── components/              — Map, Station, Streams, Models, PapersChat, Shell, ui
+        ├── components/              — Map, Station, Streams, Analysis, Models, PapersChat, Shell, ui
         ├── hooks/                   — client-only React hooks: today's date, station history, theme, region
         └── lib/                     — traffic-light rules, ecological models, data modules, RAG search
                                        (no React here, so server components can import it)
@@ -143,6 +168,13 @@ code is the optional `/api/ask` route that writes answers in "Ask the papers".
    ```
    This also rewrites [`documentation/station-locations.xlsx`](station-locations.xlsx), the full
    station name ↔ coordinate table.
+
+   Then rebuild the statistics, and run the tests: they fail if the new data no longer supports the
+   conclusions written on the analysis page.
+   ```bash
+   npm run analysis
+   npm test
+   ```
 
 3. **Written answers in "Ask the papers"** (optional): copy `nahalwatch-app/.env.example` to `.env.local` and set
    `GEMINI_API_KEY` (a free key from Google AI Studio). On Vercel, add it under Project → Settings → Environment Variables

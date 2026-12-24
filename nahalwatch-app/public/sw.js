@@ -2,11 +2,11 @@
 // Pages & data: network-first (fresh when online, cached copy when offline).
 // Static assets & map tiles: cache-first.
 // Bump VERSION when the caching rules change: activate deletes every cache from older versions.
-const VERSION = 'nw-v4';
+const VERSION = 'nw-v5';
 const PAGES = `${VERSION}-pages`;
 const STATIC = `${VERSION}-static`;
 const TILES = `${VERSION}-tiles`;
-const PRECACHE = ['/', '/streams', '/models', '/about', '/data/meta.json', '/manifest.webmanifest'];
+const PRECACHE = ['/', '/streams', '/analysis', '/models', '/about', '/data/meta.json', '/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(PAGES).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
