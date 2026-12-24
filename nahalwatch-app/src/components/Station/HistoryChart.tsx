@@ -66,17 +66,21 @@ export function HistoryChart({ samples, expert }: { samples: Sample[]; expert: b
 
   if (!key) return <p className="p-4 text-sm text-muted">אין מספיק נתונים לגרף.</p>;
 
+  // Bathing sites have 100+ tests: straight, thinner lines and small dots keep them readable.
+  const dense = data.length > 60;
   const values = data.map((d) => d.raw);
   const avg = values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
   const max = values.length ? Math.max(...values) : 0;
 
   return (
     <div>
-      <div className="scrollbar-none mb-3 flex gap-1.5 overflow-x-auto px-2">
-        {available.map((k) => (
-          <Chip key={k} active={k === key} onClick={() => pickParam(k)}>{paramInfo(k).he}</Chip>
-        ))}
-      </div>
+      {available.length > 1 && (
+        <div className="scrollbar-none mb-3 flex gap-1.5 overflow-x-auto px-2">
+          {available.map((k) => (
+            <Chip key={k} active={k === key} onClick={() => pickParam(k)}>{paramInfo(k).he}</Chip>
+          ))}
+        </div>
+      )}
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-2">
         <div className="max-w-xl text-xs text-muted">
           <p>{info.explain}</p>
@@ -127,16 +131,17 @@ export function HistoryChart({ samples, expert }: { samples: Sample[]; expert: b
               labelFormatter={(t) => dateFmt.format(new Date(Number(t)))}
               formatter={(v, _name, item) => [`${fmt(Number(item?.payload?.raw ?? v))} ${info.unit}`, info.he]}
             />
+            {/* Labels go above the red line and below the amber one, so they never meet between the two. */}
             {rule?.dangerAbove != null && (
-              <ReferenceLine y={rule.dangerAbove} stroke="var(--danger)" strokeDasharray="5 4" label={{ value: `אזהרה ${fmt(rule.dangerAbove)}`, fill: 'var(--danger)', fontSize: 12, position: 'insideTopLeft' }} />
+              <ReferenceLine y={rule.dangerAbove} stroke="var(--danger)" strokeDasharray="5 4" label={{ value: `אזהרה ${fmt(rule.dangerAbove)}`, fill: 'var(--danger)', fontSize: 12, position: 'insideBottomLeft' }} />
             )}
             {rule?.cautionAbove != null && (
-              <ReferenceLine y={rule.cautionAbove} stroke="var(--caution)" strokeDasharray="5 4" label={{ value: `חשוד ${fmt(rule.cautionAbove)}`, fill: 'var(--caution)', fontSize: 12, position: 'insideBottomLeft' }} />
+              <ReferenceLine y={rule.cautionAbove} stroke="var(--caution)" strokeDasharray="5 4" label={{ value: `חשוד ${fmt(rule.cautionAbove)}`, fill: 'var(--caution)', fontSize: 12, position: 'insideTopLeft' }} />
             )}
             {rule?.dangerBelow != null && (
               <ReferenceLine y={rule.dangerBelow} stroke="var(--danger)" strokeDasharray="5 4" label={{ value: `מינימום ${fmt(rule.dangerBelow)}`, fill: 'var(--danger)', fontSize: 12, position: 'insideBottomLeft' }} />
             )}
-            <Line type="monotone" dataKey="v" stroke="var(--water)" strokeWidth={2} dot={{ r: 2.5, fill: 'var(--water)' }} activeDot={{ r: 5 }} isAnimationActive={false} />
+            <Line type={dense ? 'linear' : 'monotone'} dataKey="v" stroke="var(--water)" strokeWidth={dense ? 1.25 : 2} dot={{ r: dense ? 1.5 : 2.5, fill: 'var(--water)' }} activeDot={{ r: 5 }} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>

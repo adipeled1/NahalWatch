@@ -1,10 +1,11 @@
-// Converts the raw monitoring spreadsheet (data/raw/*.xlsx) into the static JSON
+// Converts the raw monitoring spreadsheet (data/raw/streams-*.xlsx) into the static JSON
 // the app serves from /public/data:
 //   stations.json        — one entry per station: location, latest sample, monthly bacteria medians
 //   series/<id>.json     — full sample history for one station (loaded on demand)
 //   meta.json            — source + coverage summary
 // Run with `npm run data` whenever the spreadsheet changes. Output is committed so
 // the app needs no backend.
+import { rawFile } from './raw-file.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import XLSX from 'xlsx';
@@ -25,8 +26,7 @@ const OFFICIAL = Object.fromEntries(
     .map(([k, v]) => [normKey(k), v]),
 );
 
-const xlsxFile = fs.readdirSync(RAW_DIR).find((f) => f.endsWith('.xlsx'));
-if (!xlsxFile) throw new Error(`No .xlsx file in ${RAW_DIR}`);
+const xlsxFile = path.basename(rawFile(RAW_DIR, 'streams-')); // not the bathing-sites file next to it
 const wb = XLSX.read(fs.readFileSync(path.join(RAW_DIR, xlsxFile)), { cellDates: true });
 const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: null });
 const header = rows[0].map((h) => (h == null ? '' : String(h).trim()));

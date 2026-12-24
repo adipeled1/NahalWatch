@@ -1,0 +1,191 @@
+{
+  "_note": "Hand-reviewed match: Ministry of Health sampling-point code (Excel) -> point on the Ministry's official map (OBJECTID, coordinates). Names were cleaned up for display. Only points sampled in 2026.",
+  "_source": "https://services5.arcgis.com/dlrDjz89gx9qyfev/arcgis/rest/services/NehalimDigum/FeatureServer/0 (read 2026-12-24)",
+  "_missing": {
+    "NS00002043": "אל על — בריכת המפל: not on the official map, so it is left out rather than placed by guess"
+  },
+  "sites": {
+    "NS00000711": {
+      "mapPoint": 13,
+      "stream": "נחל ג'ילבון",
+      "name": "מפל דבורה",
+      "lat": 33.044862,
+      "lng": 35.668937
+    },
+    "NS00000706": {
+      "mapPoint": 15,
+      "stream": "נחל זוויתן",
+      "name": "בריכת משושי זוויתן",
+      "lat": 32.966264,
+      "lng": 35.695116
+    },
+    "NS00001908": {
+      "mapPoint": 5,
+      "stream": "ירדן עליון",
+      "name": "גשר להבות הבשן",
+      "lat": 33.146466,
+      "lng": 35.628829
+    },
+    "NS00000705": {
+      "mapPoint": 8,
+      "stream": "נחל חרמון (בניאס)",
+      "name": "גשר כפר סאלד",
+      "lat": 33.216676,
+      "lng": 35.642007
+    },
+    "NS00000709": {
+      "mapPoint": 1,
+      "stream": "ירדן עליון",
+      "name": "גשר הפקק (חורי)",
+      "lat": 33.040359,
+      "lng": 35.629454
+    },
+    "NS00000710": {
+      "mapPoint": 2,
+      "stream": "ירדן עליון",
+      "name": "מצד עתרת",
+      "lat": 33.002424,
+      "lng": 35.627389
+    },
+    "NS00001867": {
+      "mapPoint": 7,
+      "stream": "ירדן עליון",
+      "name": "גשר החמישה",
+      "lat": 33.066132,
+      "lng": 35.622811
+    },
+    "NS00001868": {
+      "mapPoint": 4,
+      "stream": "ירדן עליון",
+      "name": "גשר יוסף",
+      "lat": 33.183183,
+      "lng": 35.617554
+    },
+    "NS00001900": {
+      "mapPoint": 6,
+      "stream": "ירדן עליון",
+      "name": "גשר הדודות",
+      "lat": 32.930127,
+      "lng": 35.622789
+    },
+    "NS00000712": {
+      "mapPoint": 17,
+      "stream": "נחל יהודיה",
+      "name": "זאכי",
+      "lat": 32.896328,
+      "lng": 35.644936
+    },
+    "NS00000713": {
+      "mapPoint": 16,
+      "stream": "נחל יהודיה",
+      "name": "מפל יהודיה",
+      "lat": 32.946321,
+      "lng": 35.712586
+    },
+    "NS00000714": {
+      "mapPoint": 3,
+      "stream": "ירדן עליון",
+      "name": "גשר אריק",
+      "lat": 32.902687,
+      "lng": 35.615146
+    },
+    "NS00000719": {
+      "mapPoint": 18,
+      "stream": "נחל דליות",
+      "name": "מג'רסה",
+      "lat": 32.886756,
+      "lng": 35.641394
+    },
+    "NS00000720": {
+      "mapPoint": 14,
+      "stream": "נחל משושים",
+      "name": "בריכת המשושים",
+      "lat": 32.938867,
+      "lng": 35.665345
+    },
+    "NS00001767": {
+      "mapPoint": 31,
+      "stream": "נחל צלמון",
+      "name": "בריכת החרוב",
+      "lat": 32.904422,
+      "lng": 35.371951
+    },
+    "NS00000732": {
+      "mapPoint": 32,
+      "stream": "נחל צלמון",
+      "name": "טחנת הקמח",
+      "lat": 32.901492,
+      "lng": 35.371475
+    },
+    "NS00000730": {
+      "mapPoint": 21,
+      "stream": "נחל כזיב",
+      "name": "בריכת הדלבים",
+      "lat": 33.04167,
+      "lng": 35.248284
+    },
+    "NS00000731": {
+      "mapPoint": 22,
+      "stream": "נחל כזיב",
+      "name": "בריכת עין טמיר",
+      "lat": 33.041525,
+      "lng": 35.250393
+    },
+    "NS00002002": {
+      "mapPoint": 20,
+      "stream": "נחל כזיב",
+      "name": "עין זיו",
+      "lat": 33.038514,
+      "lng": 35.269072
+    },
+    "NS00002003": {
+      "mapPoint": 23,
+      "stream": "נחל כזיב",
+      "name": "עין חרדלית",
+      "lat": 33.042784,
+      "lng": 35.178923
+    },
+    "NS00001971": {
+      "mapPoint": 10,
+      "stream": "נחל שניר (חצבני)",
+      "name": "גשר רומי",
+      "lat": 33.24197,
+      "lng": 35.62517
+    },
+    "NS00001972": {
+      "mapPoint": 11,
+      "stream": "נחל שניר (חצבני)",
+      "name": "תחנה הידרואלקטרית (גן הצפון)",
+      "lat": 33.224514,
+      "lng": 35.614595
+    },
+    "NS00001977": {
+      "mapPoint": 12,
+      "stream": "נחל שניר (חצבני)",
+      "name": "טיילת מפגש הנחלים",
+      "lat": 33.189276,
+      "lng": 35.618023
+    },
+    "NS00001827": {
+      "mapPoint": 19,
+      "stream": "נחל אל על",
+      "name": "מפל שחור",
+      "lat": 32.83034,
+      "lng": 35.761212
+    },
+    "NS00000723": {
+      "mapPoint": 33,
+      "stream": "נחל בצת",
+      "name": "בריכה 1",
+      "lat": 33.075382,
+      "lng": 35.227048
+    },
+    "NS00000724": {
+      "mapPoint": 34,
+      "stream": "נחל בצת",
+      "name": "בריכה 2",
+      "lat": 33.07546,
+      "lng": 35.225064
+    }
+  }
+}

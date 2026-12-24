@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Database, Gauge, ShieldAlert, Smartphone, Users } from 'lucide-react';
 import meta from '../../../public/data/meta.json';
+import { BATHING_SITES } from '@/lib/bathing';
 import { paramInfo } from '@/lib/params';
 import { RULES, SOURCE_LABEL, fmt } from '@/lib/quality';
 import { Card, CardHeader, PageHeader } from '@/components/ui/Card';
@@ -39,6 +40,9 @@ export default function AboutPage() {
             </ul>
             <p className="mt-3 text-xs text-muted">
               דגימה אחרונה במאגר: {dateFmt.format(new Date(meta.lastSample))}. בקובץ המקור אין קואורדינטות: חלק מהתחנות ממוקמות לפי רשימת התחנות ההידרומטריות הרשמית של רשות המים (data.gov.il), והשאר משוערות לפי שם התחנה (גשר, כביש, מעיין).
+            </p>
+            <p className="mt-2 text-xs text-muted">
+              <b className="text-fg">אתרי רחצה</b> (סימון מרובע במפה): {BATHING_SITES.length} אתרים בצפון, מקובץ תוצאות הדיגום בנחלים של משרד הבריאות. המיקומים מהמפה הרשמית של המשרד. בדיקה אחרונה: {dateFmt.format(new Date(BATHING_SITES.map((s) => s.latest.d).sort().at(-1)!))}.
             </p>
           </div>
         </Card>

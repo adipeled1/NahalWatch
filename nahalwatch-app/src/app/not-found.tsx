@@ -15,7 +15,7 @@ export default function NotFound() {
       <p className="text-sm text-muted">ייתכן שהקישור שגוי, או שהתחנה כבר לא קיימת בנתונים.</p>
       <div className="flex gap-2">
         <Link href="/" className="rounded-xl bg-accent px-4 py-2 text-sm font-bold text-accent-fg hover:bg-accent-hover">למפה</Link>
-        <Link href="/streams" className="rounded-xl border border-border px-4 py-2 text-sm font-bold hover:bg-surface-hover">כל הנחלים</Link>
+        <Link href="/streams?view=streams" className="rounded-xl border border-border px-4 py-2 text-sm font-bold hover:bg-surface-hover">כל הנחלים</Link>
       </div>
     </div>
   );

@@ -43,3 +43,20 @@ export interface DataMeta {
   lastSample: string;
   parameters: string[];
 }
+
+/** A Ministry of Health bathing site (public/data/bathing.json). Only fecal coliforms are used. */
+export interface BathingSite {
+  id: string;
+  name: string;
+  stream: string;
+  region: Region;
+  lat: number;
+  lng: number;
+  sampleCount: number;
+  firstSample: string;
+  /** Samples above the Ministry's 400 limit, including the uncounted ones. */
+  overLimit: number;
+  /** Results reported as "covered plate" instead of a number. */
+  uncounted: number;
+  latest: Sample;
+}

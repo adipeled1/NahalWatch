@@ -8,13 +8,11 @@ export const REGION_LABEL: Record<Region | 'all', string> = {
   south: 'דרום',
 };
 
-/** Default map focus: where the Snir (Hatzbani), Dan and Hermon (Banias) join to form the Jordan, by Kfar Blum & Amir. */
-export const HOME_VIEW = { center: [33.185, 35.622] as [number, number], zoom: 12 };
 export const CONFLUENCE = { lat: 33.196, lng: 35.62, label: 'מפגש השניר, הדן והחרמון — תחילת הירדן' };
 
 export const REGION_BOUNDS: Record<Region | 'all', [[number, number], [number, number]]> = {
   all: [[29.5, 34.2], [33.35, 35.9]],
-  north: [[32.45, 34.85], [33.33, 35.75]],
+  north: [[32.45, 34.85], [33.33, 35.8]],
   center: [[31.55, 34.6], [32.5, 35.6]],
   south: [[30.9, 34.25], [31.6, 35.2]],
 };

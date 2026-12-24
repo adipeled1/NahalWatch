@@ -16,6 +16,9 @@ Lotka–Volterra). Hebrew, RTL, mobile-first; installable to the home screen.
 ## Commands
 - `npm run data` — rebuild `public/data/*` from the spreadsheet in `data/raw/`
 - `npm run analysis` — rebuild `public/data/analysis.json` (statistics + simulation profiles); run after `npm run data`
+- `npm run bathing` — rebuild the bathing-sites layer (`public/data/bathing*`) from the Ministry of Health file in `data/raw/`
+- `npm run update-data` — all three data builds and the tests, after replacing a file in `data/raw/`
+  (one `streams-*.xlsx` and one `moh-bathing-*.xlsx`); `update-data.bat` runs it on a double click
 - `npm run icons` — regenerate PWA / iOS icons
 - `npm run papers` — rebuild `public/data/papers.json` (passages + APA) from `public/papers/*.pdf` (needs `pdftotext`)
 - `npm run dev` · `npm run build` · `npm run lint` · `npm test`
@@ -75,7 +78,16 @@ Lotka–Volterra). Hebrew, RTL, mobile-first; installable to the home screen.
   and runs in the browser. Wording that interprets results (component names, conclusions) is guarded by
   `src/lib/analysis.test.ts`: if it fails after new data, fix the text, not the test. Flow speed and decay rate
   are not in the spreadsheet, so the UI must keep calling them assumptions.
+- The map always opens on all the bathing sites in the north (`useMapLayer`, not saved between visits; one compact menu: אתרי רחצה · תחנות ניטור · הכול); the region chips and the "old stations" filter
+  show only with the stations. The streams tab opens on the bathing sites too: `/streams` = bathing,
+  `?view=streams` = all stations, `?view=recent` = recent samples. `/?site=<id>` and `/?station=<id>` open a card on the map.
+- Bathing sites (`lib/bathing.ts`, `components/Bathing/`, `/bathing/<id>`): a map layer with the Ministry of Health's own tests,
+  separate from the stations. They never enter the forecast, the "safe alternative", the PCA or the tests.
+  `data/bathing-sites.json` is the hand-reviewed match of sampling point → official map point; a point that is not
+  on the official map is left out, never placed by guess. The card speaks in the past tense ("at the last test")
+  and warns after `BATHING_STALE_DAYS`. "פלטה מכוסה" has no number: it counts as over the limit and is not drawn.
 - Chart categories (regions, seasons, scenarios) use `--cat-1..3`; never the status colors.
+  The simulation's water uses `--sim-clean` (blue) → `--sim-polluted` (brown), not green: green means "safe".
 - Leaflet must only load via `next/dynamic({ ssr: false })` (see `MapScreen.tsx`).
 - Mobile grids use `grid-cols-1` so wide children can't push the page past the viewport.
 - Allowed external hosts are listed in the CSP in `next.config.mjs`; add new ones there.

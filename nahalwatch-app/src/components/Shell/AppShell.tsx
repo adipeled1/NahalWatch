@@ -17,7 +17,7 @@ const NAV = [
 ];
 
 const isActive = (path: string, href: string) => (href === '/' ? path === '/' : path.startsWith(href)) ||
-  (href === '/streams' && path.startsWith('/station'));
+  (href === '/streams' && (path.startsWith('/station') || path.startsWith('/bathing')));
 
 export default function AppShell({ children, canWriteAnswers = false }: { children: ReactNode; canWriteAnswers?: boolean }) {
   const path = usePathname();

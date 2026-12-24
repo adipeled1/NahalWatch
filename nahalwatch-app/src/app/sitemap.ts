@@ -1,9 +1,10 @@
 import type { MetadataRoute } from 'next';
+import { BATHING_SITES } from '@/lib/bathing';
 import { META } from '@/lib/meta';
 import { SITE_URL } from '@/lib/site';
 import { STATIONS } from '@/lib/stationIndex';
 
-/** /sitemap.xml: the main pages plus every station page (214), built with the site. */
+/** /sitemap.xml: the main pages plus every station (214) and bathing-site page, built with the site. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const built = new Date(META.generatedAt);
   const pages: MetadataRoute.Sitemap = [
@@ -19,5 +20,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: 'monthly',
     priority: 0.6,
   }));
-  return [...pages, ...stations];
+  const sites: MetadataRoute.Sitemap = BATHING_SITES.map((s) => ({
+    url: `${SITE_URL}/bathing/${s.id}`,
+    lastModified: new Date(`${s.latest.d}T00:00:00Z`),
+    changeFrequency: 'monthly',
+    priority: 0.7,
+  }));
+  return [...pages, ...sites, ...stations];
 }

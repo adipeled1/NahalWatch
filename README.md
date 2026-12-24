@@ -6,7 +6,7 @@
 
 ### Is the stream safe to swim in today?
 
-A traffic-light map of Israel's streams, built from 30 years of official monitoring samples.<br/>
+A traffic-light map of Israel's bathing sites and streams, built from 30 years of official samples.<br/>
 Every warning names the parameter, the measured value and the official limit it crossed.
 
 ### [🌐 nahal-watch.vercel.app](https://nahal-watch.vercel.app)
@@ -14,15 +14,17 @@ Every warning names the parameter, the measured value and the official limit it 
 [![Status](https://img.shields.io/badge/status-student_project_·_live-2ea44f?style=flat-square)](https://nahal-watch.vercel.app)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![PWA](https://img.shields.io/badge/PWA-installable_·_offline-5A0FC8?style=flat-square&logo=pwa&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-91_tests-6E9F18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-98_tests-6E9F18?style=flat-square&logo=vitest&logoColor=white)
 
 <br/>
 
-<img src="documentation/screenshots/phone-map.jpg" width="230" alt="Traffic-light map of the Upper Jordan sources by Kfar Blum and Amir" />
+<img src="documentation/screenshots/phone-map.jpg" width="200" alt="Map of the bathing sites in northern Israel" />
 &nbsp;
-<img src="documentation/screenshots/phone-station.jpg" width="230" alt="Station page: a red warning that lists every official limit crossed" />
+<img src="documentation/screenshots/phone-bathing.jpg" width="200" alt="Bathing-site page: the last test against the limit, and the cleaner months" />
 &nbsp;
-<img src="documentation/screenshots/phone-streams.jpg" width="230" alt="Streams tab: every station grouped by stream" />
+<img src="documentation/screenshots/phone-station.jpg" width="200" alt="Station page: a red warning that lists every official limit crossed" />
+&nbsp;
+<img src="documentation/screenshots/phone-streams.jpg" width="200" alt="Streams tab: the bathing sites grouped by stream" />
 
 </div>
 
@@ -33,15 +35,18 @@ Every warning names the parameter, the measured value and the official limit it 
 ## What it does
 
 NahalWatch is a public, no-login web app that answers one question for hikers and families in Israel:
-**can I go into the water at this stream today?** It turns **6,545 field and lab samples from 214 monitoring
-stations (1995–2025)** into a green / amber / red map.
+**can I go into the water at this stream today?** It turns two official datasets into a green / amber / red map:
+**26 bathing sites** tested by the Ministry of Health (2019–2026), and **6,545 field and lab samples from 214 monitoring
+stations** (1995–2025).
 
-- **Traffic-light map and stream list** — every station on a map of Israel or grouped by stream, filtered by region and status.
+- **Map** — opens on the bathing sites (square signs), the places people actually swim in. One small menu switches to the monitoring stations (round pins) or to both, with filters by status and region.
+- **Bathing-site pages** — the last test against the 400 limit, how often the site was over it, which months are cleaner, and a history chart since 2019. The wording is about the day of the test, with a warning when it is over a month old.
+- **Streams list** — the bathing sites, every station grouped by stream, or the most recent samples.
 - **"Why is it red?"** — every amber or red station lists each exceeded parameter, its measured value, the official limit and its source, e.g. *"Fecal coliforms: 950 cfu/100 ml, above the 400 limit (Ministry of Health)"*.
 - **Station pages** — the answer first, then a 3-day bacteria forecast, the latest lab values, a history chart with the limits drawn in, and navigation with Waze.
 - **Ecological models** — logistic growth, a Lotka–Volterra bacteria/grazer simulator, monthly seasonality, and a "model vs. field" backtest on real data.
 - **Data analysis** — a dashboard by region, PCA with a biplot, five statistical tests and a regression model, computed from the full dataset.
-- **Spatial simulation** — a cellular automaton of bacteria moving down a stream, in three scenarios: baseline, sewage spill and recovery.
+- **Spatial simulation** — a cellular automaton of bacteria moving down a stream, in three scenarios: baseline, sewage spill and recovery. Low concentrations are blue and the spill is brown.
 - **Ask the papers** — a chat that answers research questions from five scientific papers, with the exact quotes, page links and APA citations.
 - **Installs on a phone** — Safari: Share → *Add to Home Screen*; Chrome: ⋮ → *Install app*. Keeps working with weak reception.
 
@@ -53,7 +58,8 @@ stations (1995–2025)** into a green / amber / red map.
 | 🟡 **Amber** | Fecal coliforms 200–400 /100 ml, **or** a parameter above the Inbar *monthly-average* value |
 | 🔴 **Red** | Fecal coliforms above 400 /100 ml, **or** a parameter above the Inbar *maximum* value, **or** dissolved oxygen below 3 mg/l / pH outside 7–8.5 |
 
-Parameters without an official limit are shown but never change the color.
+Parameters without an official limit are shown but never change the color. Bathing sites are tested for bacteria only,
+so only the fecal-coliform limits apply to them.
 
 **Sources**
 1. Ministry of Health, Environmental Health Department — *2024 Activity Report, Water Quality* (May 2025): streams with public water contact, up to 400 fecal coliforms per 100 ml.
@@ -81,14 +87,25 @@ How the search and the written answers work, step by step: [technical guide](doc
 
 ## Data
 
-| Data | Source (data.gov.il) | Updated |
+| Data | Source | Updated |
 |---|---|---|
-| Stream samples | Ministry of Environmental Protection — raw stream monitoring results (`stream-monitoring`): 6,545 samples, 1995–2025 | Sampled twice a year (spring and autumn) |
-| Official station coordinates | Water Authority — list of hydrometric stations (`hydro_station`), ITM grid | Rarely changes |
+| Stream samples | Ministry of Environmental Protection — raw stream monitoring results (data.gov.il, `stream-monitoring`): 6,545 samples, 1995–2025 | Sampled twice a year (spring and autumn) |
+| Bathing sites | Ministry of Health — stream sampling results and the official sampling map (gov.il): 3,052 samples at 26 sites, 2019–2026 | About every two weeks in season; the file is updated from time to time |
+| Official station coordinates | Water Authority — list of hydrometric stations (data.gov.il, `hydro_station`), ITM grid | Rarely changes |
 
 46 stations are placed at the matching Water Authority station (same bridge or spring), and the rest are
 estimated from the station name. The full name ↔ coordinate table is in
-[`documentation/station-locations.xlsx`](documentation/station-locations.xlsx).
+[`documentation/station-locations.xlsx`](documentation/station-locations.xlsx). Bathing sites were matched by name to
+the Ministry of Health map. All of them are in the north; one more active site is left out because the map has no location for it.
+They are a separate layer: the forecast, PCA and statistical tests use the monitoring stations only.
+
+### Updating the data
+
+1. In `nahalwatch-app/data/raw/`, replace the old spreadsheet with the new one, keeping the start of its name
+   (`streams-….xlsx` or `moh-bathing-….xlsx`).
+2. On Windows, double-click `nahalwatch-app/update-data.bat`; anywhere else, run `npm run update-data` in `nahalwatch-app/`.
+   It rebuilds all the site's data and runs the tests.
+3. Commit and publish. A new bathing site also needs its location added by hand: the script prints which one.
 
 ## Run it locally
 
@@ -97,9 +114,10 @@ cd nahalwatch-app
 npm install
 npm run dev        # http://localhost:3000
 npm run verify     # lint + tests + production build
+npm run update-data  # rebuild the data after replacing a spreadsheet
 ```
 
-Written answers in "Ask the papers" are optional and need a Gemini key. Setup, updating the data, the
+Written answers in "Ask the papers" are optional and need a Gemini key. Setup, the
 repository structure and the tech stack are in the [technical guide](documentation/technical-guide.md).
 
 ## Team and course

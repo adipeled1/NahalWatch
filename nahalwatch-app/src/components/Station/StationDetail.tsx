@@ -29,7 +29,7 @@ export default function StationDetail({ station, candidates }: { station: Statio
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/streams" className="inline-flex w-fit items-center gap-1 text-sm font-semibold text-muted hover:text-fg">
+      <Link href="/streams?view=streams" className="inline-flex w-fit items-center gap-1 text-sm font-semibold text-muted hover:text-fg">
         <ArrowRight className="size-4" aria-hidden /> כל הנחלים
       </Link>
 

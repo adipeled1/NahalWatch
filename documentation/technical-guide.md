@@ -115,18 +115,19 @@ NahalWatch/
 ├── documentation/                   ← this guide, the poster, screenshots, station-locations.xlsx
 └── nahalwatch-app/                  ← Next.js application (PWA)
     ├── data/
-    │   ├── raw/                     — the official monitoring spreadsheet
+    │   ├── raw/                     — the official monitoring spreadsheet and the Ministry of Health bathing-site file
     │   ├── official/                — Water Authority station list (ITM)
+    │   ├── bathing-sites.json       — bathing sites: sampling point → official map location
     │   └── station-coords*.json     — official and estimated station locations
     ├── scripts/                     — data pipeline (Excel → JSON), papers corpus (PDF → JSON), icons
     ├── public/
-    │   ├── data/                    — generated station index, per-station history, papers.json
+    │   ├── data/                    — generated station index, per-station history, bathing sites, papers.json
     │   ├── papers/                  — the five research papers (PDF) for "Ask the papers"
     │   └── sw.js                    — service worker (offline)
     └── src/
-        ├── app/                     — pages: map, streams (+ recent samples), station, analysis, models, about; api/ask (RAG);
+        ├── app/                     — pages: map, streams (+ recent samples), station, bathing site, analysis, models, about; api/ask (RAG);
         │                              error / not-found pages, sitemap.xml, robots.txt
-        ├── components/              — Map, Station, Streams, Analysis, Models, PapersChat, Shell, ui
+        ├── components/              — Map, Station, Bathing, Streams, Analysis, Models, PapersChat, Shell, ui
         ├── hooks/                   — client-only React hooks: today's date, station history, theme, region
         └── lib/                     — traffic-light rules, ecological models, data modules, RAG search
                                        (no React here, so server components can import it)
@@ -161,20 +162,15 @@ code is the optional `/api/ask` route that writes answers in "Ask the papers".
    ```
    Open [http://localhost:3000](http://localhost:3000).
 
-2. **Update the data** when a new version is published on data.gov.il: replace the file in
-   `nahalwatch-app/data/raw/` and run:
-   ```bash
-   npm run data
-   ```
-   This also rewrites [`documentation/station-locations.xlsx`](station-locations.xlsx), the full
-   station name ↔ coordinate table.
-
-   Then rebuild the statistics, and run the tests: they fail if the new data no longer supports the
-   conclusions written on the analysis page.
-   ```bash
-   npm run analysis
-   npm test
-   ```
+2. **Update the data** when a new spreadsheet is published:
+   1. In `nahalwatch-app/data/raw/`, replace the old file with the new one. Keep the start of the name:
+      `streams-….xlsx` (stream monitoring, data.gov.il) or `moh-bathing-….xlsx` (bathing sites, Ministry of Health).
+   2. Double-click `nahalwatch-app/update-data.bat`, or run `npm run update-data`. It rebuilds the stations, the bathing
+      sites and the statistics, rewrites [`documentation/station-locations.xlsx`](station-locations.xlsx), and runs the tests.
+   3. Read the output. A test fails if the new data no longer supports the conclusions written on the analysis page
+      (fix the text). A line that starts with `!` names a new bathing site: the spreadsheet has no coordinates, so add
+      its location to `data/bathing-sites.json`.
+   4. Commit and publish. The live site changes only after that.
 
 3. **Written answers in "Ask the papers"** (optional): copy `nahalwatch-app/.env.example` to `.env.local` and set
    `GEMINI_API_KEY` (a free key from Google AI Studio). On Vercel, add it under Project → Settings → Environment Variables

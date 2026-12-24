@@ -3,9 +3,11 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ChevronLeft, Search } from 'lucide-react';
+import { BATHING_SITES, bathingStatus, overLimitPercent } from '@/lib/bathing';
 import { REGION_LABEL } from '@/lib/geo';
 import { STATUS_LABEL, ageLabel, exceedances, fmt, type Status } from '@/lib/quality';
 import { countByStatus, rateAll, type RatedStation } from '@/lib/stations';
+import type { BathingSite } from '@/lib/types';
 import { useNow } from '@/hooks/useNow';
 import { REGION_CHOICES, useRegion } from '@/hooks/useRegion';
 import { Card, Chip, PageHeader } from '@/components/ui/Card';
@@ -14,15 +16,17 @@ import { StatusDot } from '@/components/ui/Status';
 const RANK: Record<Status, number> = { safe: 0, caution: 1, danger: 2, unknown: 3 };
 const DOT: Record<Status, string> = { safe: 'bg-safe', caution: 'bg-caution', danger: 'bg-danger', unknown: 'bg-unknown' };
 
-type View = 'streams' | 'recent';
+type View = 'bathing' | 'streams' | 'recent';
 const VIEWS: { view: View; href: string; label: string }[] = [
-  { view: 'streams', href: '/streams', label: 'לפי נחל' },
+  { view: 'bathing', href: '/streams', label: 'אתרי רחצה' },
+  { view: 'streams', href: '/streams?view=streams', label: 'כל התחנות' },
   { view: 'recent', href: '/streams?view=recent', label: 'דגימות אחרונות' },
 ];
 
 /**
- * The "נחלים" tab: every station, as one list with two views.
- * - לפי נחל: grouped by stream, streams with a green station first.
+ * The "נחלים" tab, with three views.
+ * - אתרי רחצה (default, like the map): the Ministry of Health bathing sites; a row opens its page.
+ * - כל התחנות (?view=streams): every station, grouped by stream, streams with a green station first.
  * - דגימות אחרונות (?view=recent, was the separate updates page): recent samples, newest first.
  */
 export default function StreamsList() {
@@ -30,7 +34,8 @@ export default function StreamsList() {
   // (the page is pre-rendered at build time; see useNow).
   const now = useNow();
   const rated = useMemo(() => (now ? rateAll(now) : null), [now]);
-  const view: View = useSearchParams().get('view') === 'recent' ? 'recent' : 'streams';
+  const param = useSearchParams().get('view');
+  const view: View = param === 'recent' || param === 'streams' ? param : 'bathing';
   const [region, setRegion] = useRegion();
   const [q, setQ] = useState('');
   const [showOld, setShowOld] = useState(false);
@@ -38,7 +43,7 @@ export default function StreamsList() {
 
   // The stations this view shows (before grouping / sorting).
   const shown = useMemo(() => {
-    if (!rated) return null;
+    if (!rated || view === 'bathing') return null;
     return rated.filter((r) =>
       (region === 'all' || r.station.region === region)
       && (!q || r.station.stream.includes(q) || r.station.name.includes(q))
@@ -73,11 +78,11 @@ export default function StreamsList() {
 
   return (
     <div>
-      <PageHeader title="נחלים ותחנות" />
+      <PageHeader title="נחלים ואתרי רחצה" />
 
       <div className="mb-3 flex flex-col gap-3">
         {/* View switch: links, so the view is in the URL and the back button works */}
-        <nav className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-surface-2 p-1" aria-label="תצוגה">
+        <nav className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-surface-2 p-1" aria-label="תצוגה">
           {VIEWS.map((v) => (
             <Link
               key={v.view}
@@ -100,13 +105,13 @@ export default function StreamsList() {
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value.trim())}
-            placeholder="חיפוש נחל או תחנה…"
-            aria-label="חיפוש נחל או תחנה"
+            placeholder={view === 'bathing' ? 'חיפוש נחל או אתר רחצה…' : 'חיפוש נחל או תחנה…'}
+            aria-label={view === 'bathing' ? 'חיפוש נחל או אתר רחצה' : 'חיפוש נחל או תחנה'}
             className="h-11 w-full rounded-xl border border-border bg-surface pr-10 pl-3 outline-none focus:border-accent"
           />
         </div>
 
-        <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4">
+        {view !== 'bathing' && <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4">
           {REGION_CHOICES.map((r) => (
             <Chip key={r} active={region === r} onClick={() => setRegion(r)}>{REGION_LABEL[r]}</Chip>
           ))}
@@ -116,7 +121,7 @@ export default function StreamsList() {
           ) : (
             <Chip active={showOld} onClick={() => setShowOld(!showOld)} title="תחנות שלא נדגמו מעל 3 שנים">כולל ישנות</Chip>
           )}
-        </div>
+        </div>}
       </div>
 
       {/* One-line summary of what's shown (was the status ring card) */}
@@ -132,7 +137,9 @@ export default function StreamsList() {
         </p>
       )}
 
-      {!shown && <p className="py-10 text-center text-muted">טוען תחנות…</p>}
+      {view === 'bathing' && <BathingList q={q} now={now} />}
+
+      {view !== 'bathing' && !shown && <p className="py-10 text-center text-muted">טוען תחנות…</p>}
       {shown?.length === 0 && <p className="py-10 text-center text-muted">לא נמצאו תחנות. אפשר לבחור אזור אחר או לנקות את החיפוש.</p>}
 
       {groups && (
@@ -163,6 +170,49 @@ export default function StreamsList() {
         </Card>
       )}
     </div>
+  );
+}
+
+/** Bathing sites by stream: the best place first, by the last test and then by how often it was over the limit. */
+function BathingList({ q, now }: { q: string; now: Date | null }) {
+  const order = (a: BathingSite, b: BathingSite) =>
+    RANK[bathingStatus(a)] - RANK[bathingStatus(b)] || overLimitPercent(a) - overLimitPercent(b);
+  const groups = new Map<string, BathingSite[]>();
+  for (const s of [...BATHING_SITES].sort(order)) {
+    if (q && !s.stream.includes(q) && !s.name.includes(q)) continue;
+    groups.set(s.stream, [...(groups.get(s.stream) ?? []), s]);
+  }
+  if (!groups.size) return <p className="py-10 text-center text-muted">לא נמצאו אתרי רחצה. אפשר לחפש גם ב&quot;כל התחנות&quot;.</p>;
+  return (
+    <>
+      <p className="mb-3 text-xs leading-relaxed text-muted">
+        <span className="num font-semibold text-fg">{BATHING_SITES.length}</span> אתרים בצפון שמשרד הבריאות בודק. המספר: קוליפורמים צואתיים <bdi dir="ltr">cfu/100ml</bdi> בבדיקה האחרונה (סף 400).
+      </p>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {[...groups].map(([stream, list]) => (
+          <Card key={stream}>
+            <h2 className="border-b border-border px-4 py-3 text-base font-bold">{stream}</h2>
+            <ul className="divide-y divide-border">
+              {list.map((s) => (
+                <li key={s.id}>
+                  <Link href={`/bathing/${s.id}`} className="flex items-center gap-3 px-4 py-2.5 hover:bg-surface-hover">
+                    <StatusDot status={bathingStatus(s)} />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-semibold">{s.name}</div>
+                      <div className="text-xs text-muted">
+                        {now && <>{ageLabel(s.latest.d, now)} · </>}מעל הסף ב-<span className="num">{overLimitPercent(s)}%</span> מהבדיקות
+                      </div>
+                    </div>
+                    <div className="num text-sm font-semibold">{s.latest.v.Fcoli == null ? '' : `${s.latest.q?.Fcoli ?? ''}${fmt(s.latest.v.Fcoli)}`}</div>
+                    <ChevronLeft className="size-4 text-faint" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ))}
+      </div>
+    </>
   );
 }
 

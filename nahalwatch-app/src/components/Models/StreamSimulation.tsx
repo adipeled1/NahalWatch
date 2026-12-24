@@ -20,13 +20,15 @@ const SCENARIOS: { key: Scenario; label: string; color: string; dash?: string }[
 ];
 /** Where the spill enters by default, per stream: a bridge with room downstream. */
 const DEFAULT_SPILL: Record<string, string> = { jordan: 's540', harod: 's577', kishon: 's81' };
-const LOG_MIN = 1.5;
-const LOG_MAX = 6;
+// Normal levels in these streams are mostly 400-5,000 and spills reach 20,000 and up, so the color changes
+// in between: normal water stays blue and the spill turns brown.
+const LOG_MIN = Math.log10(3000);
+const LOG_MAX = 5;
 const shade = (c: number) => {
   const t = Math.min(1, Math.max(0, (Math.log10(Math.max(c, 1)) - LOG_MIN) / (LOG_MAX - LOG_MIN)));
-  return `color-mix(in oklab, var(--accent) ${Math.round(t * 100)}%, var(--surface-hover))`;
+  return `color-mix(in oklab, var(--sim-polluted) ${Math.round(t * 100)}%, var(--sim-clean))`;
 };
-const LEGEND = [100, 1000, 10000, 100000, 1000000];
+const LEGEND = [3000, 10000, 30000, 100000];
 const short = (v: number) => (v >= 1e6 ? `${fmt(v / 1e6)}M` : v >= 1000 ? `${fmt(v / 1000)}K` : fmt(v));
 const round2 = (v: number) => fmt(Number(v.toPrecision(2)));
 
@@ -121,8 +123,8 @@ function Simulation({ stream, limit, profileFrom }: { stream: StreamProfile; lim
           </div>
         )}
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-          <span>קוליפורמים ל-100 מ״ל:</span>
-          {LEGEND.map((v) => <span key={v} className="inline-flex items-center gap-1"><i className="size-3 rounded-sm border border-border" style={{ background: shade(v) }} /><span className="num">{short(v)}</span></span>)}
+          <span>כחול = ריכוז נמוך, חום = ריכוז גבוה (קוליפורמים ל-100 מ״ל):</span>
+          {LEGEND.map((v, i) => <span key={v} className="inline-flex items-center gap-1"><i className="size-3 rounded-sm border border-border" style={{ background: shade(v) }} />{i === 0 && 'עד '}<span className="num">{short(v)}{i === LEGEND.length - 1 && '+'}</span></span>)}
         </div>
       </div>
 
@@ -149,7 +151,7 @@ function Simulation({ stream, limit, profileFrom }: { stream: StreamProfile; lim
                 <Legend formatter={(v) => <span className="text-muted">{v === 'now' ? 'עכשיו' : 'רמה רגילה'}</span>} wrapperStyle={{ fontSize: 12 }} />
                 <ReferenceLine y={limit} stroke="var(--danger)" strokeDasharray="5 4" label={{ value: `סף ${limit}`, position: 'insideBottomRight', fill: 'var(--muted)', fontSize: 12 }} />
                 <Line dataKey="base" stroke="var(--unknown)" strokeWidth={2} strokeDasharray="4 3" dot={false} isAnimationActive={false} />
-                <Line dataKey="now" stroke="var(--accent)" strokeWidth={2} dot={false} isAnimationActive={false} />
+                <Line dataKey="now" stroke="var(--sim-polluted)" strokeWidth={2} dot={false} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>

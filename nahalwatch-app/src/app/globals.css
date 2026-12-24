@@ -39,6 +39,10 @@
   --cat-2:         #6a3fc0;
   --cat-3:         #cf5f9a;
 
+  /* Stream simulation: clean water -> polluted water. Brown, because green means "safe". */
+  --sim-clean:     #b9def4;
+  --sim-polluted:  #7a3a0a;
+
   --shadow-card: 0 1px 2px rgb(16 33 26 / 0.05), 0 4px 16px rgb(16 33 26 / 0.05);
   --shadow-pop:  0 8px 32px rgb(16 33 26 / 0.16);
   color-scheme: light;
@@ -74,6 +78,9 @@
   --cat-1:         #2f9bd6;
   --cat-2:         #8a63e8;
   --cat-3:         #e06aa0;
+
+  --sim-clean:     #12405c;
+  --sim-polluted:  #f0a868;
 
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-pop:  0 8px 32px rgb(0 0 0 / 0.5);
@@ -154,7 +161,10 @@ body {
 .leaflet-control-attribution { font-size: 10px; background: color-mix(in srgb, var(--surface) 85%, transparent) !important; color: var(--muted); }
 .leaflet-control-attribution a { color: var(--water); }
 .leaflet-control-zoom a { background: var(--surface) !important; color: var(--fg) !important; border-color: var(--border) !important; }
+/* left: 0 — Leaflet positions tooltips from the left but never says so; on an RTL page they
+   would start from the right and land a full label-width away from the pin. */
 .leaflet-tooltip.nw-tip {
+  left: 0;
   background: var(--surface); color: var(--fg); border: 1px solid var(--border);
   box-shadow: var(--shadow-card); border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 600;
 }
@@ -170,6 +180,11 @@ body {
 }
 .nw-pin svg { width: 14px; height: 14px; }
 .nw-pin--small { width: 18px; height: 18px; font-size: 11px; border-width: 2px; }
+.nw-pin--site { position: relative; border-radius: 6px; }
+.nw-pin--site::after {
+  content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  border: 6px solid transparent; border-top: 8px solid #fff; border-bottom: 0;
+}
 .nw-pin--safe { background: var(--safe); }
 .nw-pin--caution { background: var(--caution); }
 .nw-pin--danger { background: var(--danger); }
