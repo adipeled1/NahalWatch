@@ -130,7 +130,8 @@ Limits of the simulation:
 | Map | Leaflet, react-leaflet | `src/components/Map/` |
 
 `npm run verify-stats` recomputes the test statistics, the PCA eigenvalues and the regression in Python from the same input, and prints
-both results side by side. Permutation p values and the cross-validation are not repeated, because they depend on random numbers.
+both results side by side. Permutation p values and the cross-validation are not repeated, because they depend on random numbers. Mann–Whitney, Holm, Spearman,
+the effect sizes, the PCA loadings and the regression p values are not part of this script either.
 
 ---
 

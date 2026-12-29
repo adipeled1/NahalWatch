@@ -8,8 +8,12 @@ import { mean, shuffle, sumOfSquares } from './basics';
  *
  * Without any spatial pattern I is close to −1/(n−1). A positive I means that neighbors are alike.
  *
- * p value by permutation: the values are shuffled between the stations many times, and p is the share
- * of shuffles whose I is at least as large as the real one (one-sided: clustering).
+ * p value by permutation: the values are shuffled between the stations many times, and we count the
+ * shuffles whose I is at least as large as the real one (one-sided: clustering).
+ *
+ *   p = (count + 1) / (permutations + 1)
+ *
+ * The +1 counts the real arrangement as one of the possible ones, so p is never exactly 0.
  *
  * `neighbors[i]` lists the positions of the neighbors of station i.
  */

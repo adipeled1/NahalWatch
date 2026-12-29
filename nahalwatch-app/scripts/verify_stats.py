@@ -1,4 +1,4 @@
-"""Recomputes the results of the analysis page with NumPy and SciPy, and compares them with the app.
+"""Recomputes the main results of the analysis page with NumPy and SciPy, and compares them with the app.
 
 The app's statistics are our own TypeScript code (src/lib/stats/). This script is an independent check:
 it takes the same input data, uses the standard Python libraries, and prints both results side by side.
@@ -95,7 +95,9 @@ chi_square, _, degrees_of_freedom, _ = stats.chi2_contingency(inputs["colorTable
 compare("chi-square", tests["status"]["x2"], chi_square, 0.0051)
 compare("degrees of freedom", tests["status"]["df"], degrees_of_freedom, 0)
 
-print("\nNot repeated here: p values that come from random permutations, and the cross-validation,")
-print("because they depend on the random numbers.")
+print("\nNot repeated here:")
+print("- p values from random permutations, and the cross-validation: they depend on the random numbers.")
+print("- Mann-Whitney pairs, Holm's correction, effect sizes, Spearman, the PCA loadings,")
+print("  and the p values of the regression.")
 print("\nAll results match." if all_match else "\nSome results DIFFER.")
 sys.exit(0 if all_match else 1)

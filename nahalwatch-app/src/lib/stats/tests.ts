@@ -128,6 +128,10 @@ export function chiSquareTest(table: number[][]) {
  * Permutation p value for the same table. The χ² distribution is only accurate when every expected
  * count is about 5 or more. Otherwise we shuffle the column labels between the rows many times and
  * count how often chance alone gives a χ² at least as large as the real one.
+ *
+ *   p = (count + 1) / (permutations + 1)
+ *
+ * The +1 counts the real table as one of the possible ones, so p is never exactly 0.
  */
 export function chiSquarePermutationP(table: number[][], permutations: number, random: () => number): number {
   const observed = chiSquareTest(table).chiSquare;

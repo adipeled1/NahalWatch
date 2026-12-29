@@ -143,8 +143,10 @@ export function typicalLevel(station: Pick<Station, 'fcoliMonthly'>, date: Date)
 export const FORECAST_RATE = 0.35;
 
 /**
- * A forecast needs a recent sample. After about two weeks the logistic curve has reached K whatever the
- * sample was, so there is nothing left to forecast; the app then shows the typical level instead.
+ * A forecast needs a recent sample. After two weeks only e^(−0.35·14) ≈ 0.7% of the starting term
+ * (K − N₀)/N₀ is left, so from most samples the curve is already close to K: with K = 500 it is at 469
+ * from a sample of 50 and at 502 from 1,000. Only a very low sample is still on its way (366 from 10).
+ * There is little left to forecast, so for an older sample the app shows the typical level instead.
  */
 export const FORECAST_MAX_AGE_DAYS = 14;
 

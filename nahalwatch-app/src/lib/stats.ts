@@ -11,7 +11,7 @@
  *   stats/spatial.ts        Moran's I
  *
  * scripts/build-analysis.mjs runs them on the full dataset and writes public/data/analysis.json, so the
- * browser never computes any of this. scripts/verify_stats.py recomputes the results with SciPy.
+ * browser never computes any of this. scripts/verify_stats.py recomputes the main results with SciPy.
  */
 export * from './stats/basics';
 export * from './stats/distributions';
